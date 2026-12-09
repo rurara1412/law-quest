@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>法庭冒險・後台</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0b0e;--ink:#e9e5dc;--soft:#8d909a;--line:#2a2d35;--card:#121419;--tint:#191c22;--amber:#d6a54a;--blood:#a8322d;--red:#e5484d;--ok:#5fb37a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans TC",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#050608ee;border-bottom:1px solid var(--line);padding:10px max(3vw,12px);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header b{font-family:"Noto Serif TC",serif;letter-spacing:.12em;flex:1}
+header small{font:600 11px ui-monospace,Menlo,monospace;letter-spacing:.2em;color:var(--amber)}
+main{max-width:900px;margin:0 auto;padding:16px max(3vw,12px) 120px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:14px}
+h2{font-family:"Noto Serif TC",serif;font-size:20px;margin:0 0 8px;letter-spacing:.06em}
+h3{font-size:16px;margin:18px 0 8px;color:var(--amber)}
+label{display:grid;gap:4px;font-size:13px;color:var(--soft)}
+input,select,textarea,button{font:inherit;color:inherit}
+input[type=text],input[type=password],input[type=search],select,textarea{background:#0c0d10;border:1px solid var(--line);border-radius:4px;padding:8px 10px;width:100%}
+textarea{min-height:90px;resize:vertical;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.btn{border:0;border-radius:4px;padding:9px 16px;font-weight:700;background:var(--amber);color:#14100a;cursor:pointer;min-height:40px}
+.btn.alt{background:transparent;border:1px solid var(--amber);color:var(--amber)}
+.btn.sm{min-height:32px;padding:4px 10px;font-size:13px}
+.btn:disabled{opacity:.4;cursor:default}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.seg button{border:1px solid var(--line);background:#0f1115;border-radius:3px;padding:6px 12px;cursor:pointer}
+.seg button.on{border-color:var(--amber);color:var(--amber);background:#2a2112}
+.note{background:var(--tint);border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:4px;padding:10px 12px;font-size:14px}
+.row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.th{width:64px;height:64px;border-radius:4px;background:var(--tint);overflow:hidden;display:grid;place-items:center;color:var(--soft);font-size:11px}
+.row.sc .th{height:40px}
+.th img{width:100%;height:100%;object-fit:cover;object-position:50% 10%}
+.row small{display:block;color:var(--soft);font-size:12px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.acts label{display:inline-flex;align-items:center;border:1px solid var(--amber);color:var(--amber);border-radius:3px;padding:4px 10px;font-size:13px;cursor:pointer;min-height:32px}
+.acts input{display:none}
+.tag{font:11px ui-monospace,Menlo,monospace;color:var(--amber);border:1px solid #5a4520;border-radius:2px;padding:0 5px;margin-left:6px}
+.qitem{width:100%;text-align:left;background:#0f1115;border:1px solid var(--line);border-radius:4px;padding:8px 10px;margin-bottom:6px;cursor:pointer}
+.qitem:hover{border-color:var(--amber)}
+.qitem small{color:var(--soft);font-family:ui-monospace,Menlo,monospace}
+details{border:1px solid var(--line);border-radius:4px;padding:6px 12px;margin-top:8px}
+summary{cursor:pointer;font-weight:700;padding:4px 0}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#050608f2;border-top:1px solid var(--blood);padding:10px max(3vw,12px);display:flex;gap:10px;align-items:center;flex-wrap:wrap;z-index:6}
+.bar span{flex:1;font-size:14px}
+.msg{font-size:14px;color:var(--amber);min-height:1.4em}
+.err{color:var(--red)}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header><small>ADMIN</small><b>法庭冒險・後台</b><a href="./" style="color:var(--amber);font-size:14px">回前台</a></header>
+<main>
+  <section class="panel" id="login">
+    <h2>連線到 GitHub</h2>
+    <div class="note">這個後台會把你上傳的圖片、修改的題目直接存回 GitHub 儲存庫。需要一組只對這個儲存庫有「Contents：讀寫」權限的 Fine-grained token。token 只存在你這台瀏覽器裡，不會寫進儲存庫。</div>
+    <div class="grid" style="margin-top:12px">
+      <label>帳號（owner）<input type="text" id="gOwner" placeholder="例如 yourname" autocomplete="off"></label>
+      <label>儲存庫（repo）<input type="text" id="gRepo" placeholder="例如 law-quest" autocomplete="off"></label>
+      <label>分支（branch）<input type="text" id="gBranch" value="main" autocomplete="off"></label>
+      <label>Token<input type="password" id="gToken" placeholder="github_pat_……" autocomplete="off"></label>
+    </div>
+    <label style="display:flex;gap:6px;align-items:center;margin-top:10px"><input type="checkbox" id="gRemember"> 在這台電腦記住 token（公用電腦請勿勾選）</label>
+    <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="gGo">連線並載入</button><button class="btn alt" id="gForget">清除已記住的 token</button></div>
+    <p class="msg" id="gMsg" role="status"></p>
+  </section>
+
+  <section id="work" class="hide">
+    <div class="seg" id="tabs">
+      <button data-t="p" class="on">角色立繪</button><button data-t="s">場景背景</button><button data-t="q">題目</button><button data-t="l">劇情台詞</button>
+    </div>
+    <div class="panel" id="pane"></div>
+  </section>
+</main>
+<div class="bar hide" id="bar"><span id="pend">沒有待發布的變更</span><input type="text" id="cMsg" value="後台更新內容" style="max-width:260px;background:#0c0d10;border:1px solid var(--line);border-radius:4px;padding:8px"><button class="btn" id="pub" disabled>發布到 GitHub</button></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KINDS=[["school","校園／教室"],["home","室內／住家"],["night","夜晚／街頭"],["court","法院"],["office","辦公室／城市"]];
+const DEF_P={"陸律師":"img/lu.png","沈牧":"img/shenmu.png","顧以恆":"img/gu.png"};
+let G={},D=null,MEDIA={portraits:{},scenes:{}},bankDirty=false,mediaDirty=false,PENDING={},PREVIEW={},tab="p",qSearch="",lineSel="";
+
+/* ---------- GitHub API ---------- */
+async function api(path,opt={}){
+  const r=await fetch("https://api.github.com/repos/"+G.o+"/"+G.r+path,{...opt,headers:{Authorization:"Bearer "+G.t,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",...(opt.body?{"Content-Type":"application/json"}:{})}});
+  if(!r.ok){let m="";try{m=(await r.json()).message}catch(e){}throw new Error(r.status+" "+m)}
+  return r.status===204?null:r.json();
+}
+function b64ToText(b){const bin=atob(b.replace(/\n/g,""));const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new TextDecoder().decode(u)}
+function textToB64(t){const u=new TextEncoder().encode(t);let s="";for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
+async function readFile(tree,path){const f=tree.find(x=>x.path===path);if(!f)return null;const b=await api("/git/blobs/"+f.sha);return b64ToText(b.content)}
+const rawUrl=p=>`https://raw.githubusercontent.com/${G.o}/${G.r}/${G.b}/${p}`;
+
+/* ---------- 登入 ---------- */
+(function(){try{const s=JSON.parse(localStorage.getItem("lq_admin")||"{}");$("#gOwner").value=s.o||"";$("#gRepo").value=s.r||"";$("#gBranch").value=s.b||"main";if(s.t){$("#gToken").value=s.t;$("#gRemember").checked=true}}catch(e){}})();
+$("#gForget").onclick=()=>{try{const s=JSON.parse(localStorage.getItem("lq_admin")||"{}");delete s.t;localStorage.setItem("lq_admin",JSON.stringify(s))}catch(e){}$("#gToken").value="";$("#gRemember").checked=false;$("#gMsg").textContent="已清除。"};
+$("#gGo").onclick=async()=>{
+  G={o:$("#gOwner").value.trim(),r:$("#gRepo").value.trim(),b:$("#gBranch").value.trim()||"main",t:$("#gToken").value.trim()};
+  const msg=$("#gMsg");msg.className="msg";
+  if(!G.o||!G.r||!G.t){msg.textContent="請填寫帳號、儲存庫和 token。";return}
+  try{localStorage.setItem("lq_admin",JSON.stringify($("#gRemember").checked?G:{o:G.o,r:G.r,b:G.b}))}catch(e){}
+  try{
+    msg.textContent="連線中……";
+    const tree=(await api("/git/trees/"+encodeURIComponent(G.b)+"?recursive=1")).tree;
+    msg.textContent="下載題庫中（約 4 MB）……";
+    const bank=await readFile(tree,"bank.json");if(!bank)throw new Error("儲存庫裡找不到 bank.json");
+    D=JSON.parse(bank);
+    const m=await readFile(tree,"media.json");MEDIA=m?JSON.parse(m):{portraits:{},scenes:{}};MEDIA.portraits=MEDIA.portraits||{};MEDIA.scenes=MEDIA.scenes||{};
+    msg.textContent=`已載入：${D.qs.length} 題。`;
+    $("#login").classList.add("hide");$("#work").classList.remove("hide");$("#bar").classList.remove("hide");render();
+  }catch(e){msg.className="msg err";msg.textContent="連線失敗："+e.message+"。請確認帳號、儲存庫、分支名稱，以及 token 有這個儲存庫的 Contents 讀寫權限。"}
+};
+$("#tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.t;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));render()};
+
+/* ---------- 共用 ---------- */
+function speakers(){
+  const set=new Set(Object.keys(DEF_P)),add=l=>(l||[]).forEach(([w])=>set.add(w));
+  D.chapters.forEach(c=>add(c.intro));allEps().forEach(e=>{add(e.intro);add(e.outro)});
+  D.qs.forEach(q=>{if(q.who)set.add(q.who)});["四姊妹","四人"].forEach(x=>set.delete(x));
+  const main=["陸律師","沈牧","顧以恆","顧夫人","陸驍","程硯","周律師","蘇律師","蔣教授","顧以寧","顧以晴","顧以棠","顧以安","阿澈","小言","判判","K","七叔","林會計師"];
+  return [...main.filter(x=>set.has(x)),...[...set].filter(x=>!main.includes(x)).sort()];
+}
+function allEps(){return [...(D.eps||[]),...(D.eps2||[]),...(D.eps3||[]),...(D.eps4||[]),...(D.arcs||[]).flatMap(a=>a.eps)]}
+function groups(){
+  const g=[["主線故事",D.chapters]];(D.arcs||[]).forEach(a=>g.push(["特別篇："+a.title,a.eps]));
+  [["小劇場第一季",D.eps],["小劇場第二季",D.eps2],["小劇場第三季",D.eps3],["小劇場第四季",D.eps4]].forEach(([t,l])=>{if(l&&l.length)g.push([t,l])});return g;
+}
+function thumb(path){const u=PREVIEW[path]||(path&&path.startsWith("media/")?rawUrl(path):path);return u?`<img src="${esc(u)}" alt="">`:"預設"}
+function shrink(file,maxW,maxH,type){return new Promise((ok,no)=>{const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{const r=Math.min(1,maxW/img.width,maxH/img.height),c=document.createElement("canvas");c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);ok(c.toDataURL(type,.86))};
+  img.onerror=()=>{URL.revokeObjectURL(url);no(new Error("bad image"))};img.src=url})}
+function fileName(prefix,ext){return `media/${prefix}_${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}.${ext}`}
+function updateBar(){
+  const n=Object.keys(PENDING).length+(bankDirty?1:0)+(mediaDirty&&!Object.keys(PENDING).length?1:0);
+  $("#pend").textContent=n?`待發布：${Object.keys(PENDING).length} 張圖片${bankDirty?"、題庫內容":""}${mediaDirty?"、圖片設定":""}`:"沒有待發布的變更";
+  $("#pub").disabled=!n;
+}
+
+/* ---------- 畫面 ---------- */
+function render(){
+  const P=$("#pane");
+  if(tab==="p"||tab==="s"){
+    const field=tab==="p"?"portraits":"scenes";
+    const row=(cls,key,label,cur,def)=>`<div class="row ${cls}"><div class="th">${cur?thumb(cur):def?thumb(def):"預設"}</div><div><b>${esc(label)}</b>${cur&&PREVIEW[cur]?'<span class="tag">未發布</span>':""}<small>${cur?esc(cur):def?"內建圖片":"使用遊戲內建的手繪"}</small></div><div class="acts"><label>上傳<input type="file" accept="image/png,image/jpeg,image/webp" data-k="${esc(key)}"></label>${cur?`<button class="btn alt sm" data-rm="${esc(key)}">還原</button>`:""}</div></div>`;
+    let h=tab==="p"?`<h2>角色立繪</h2><p class="note">建議用去背 PNG，大約 400×500。上傳後會自動縮小。</p>`+speakers().map(n=>row("",n,n,MEDIA.portraits[n],DEF_P[n])).join("")
+      :`<h2>場景背景</h2><p class="note">建議用橫式 JPG，大約 1200×700。「單集」設定優先於「場景類型」。</p><h3>依場景類型</h3>`+KINDS.map(([k,l])=>row("sc",k,l,MEDIA.scenes[k])).join("")+
+        `<h3>指定單集</h3>`+groups().map(([t,l])=>`<details><summary>${esc(t)}</summary>${l.map(e=>row("sc",e.id,e.title,MEDIA.scenes[e.id])).join("")}</details>`).join("");
+    P.innerHTML=h+`<p class="msg" id="msg" role="status"></p>`;
+    P.querySelectorAll("input[type=file]").forEach(inp=>inp.onchange=async()=>{
+      const f=inp.files[0];if(!f)return;const key=inp.dataset.k;
+      try{
+        const png=tab==="p",d=png?await shrink(f,400,500,"image/png"):await shrink(f,1200,700,"image/jpeg");
+        const path=fileName(png?"portrait":"scene",png?"png":"jpg");
+        PENDING[path]=d.split(",")[1];PREVIEW[path]=d;MEDIA[field][key]=path;mediaDirty=true;render();updateBar();
+        $("#msg").textContent=`已暫存「${key}」，按下方「發布到 GitHub」才會生效。`;
+      }catch(e){$("#msg").textContent="讀不到這張圖片，請換一張試試。"}
+    });
+    P.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{const k=b.dataset.rm,old=MEDIA[field][k];if(old&&PENDING[old]){delete PENDING[old];delete PREVIEW[old]}delete MEDIA[field][k];mediaDirty=true;render();updateBar()});
+  }else if(tab==="q"){
+    P.innerHTML=`<h2>題目</h2><label>搜尋題號或文字<input type="search" id="qs" value="${esc(qSearch)}" placeholder="例如 q4154，或「狗」「遺囑」"></label><div id="qres" style="margin-top:10px"></div><div id="qedit"></div>`;
+    const draw=()=>{const k=qSearch.trim();if(!k){$("#qres").innerHTML='<p class="note">輸入關鍵字開始搜尋。</p>';return}
+      const res=D.qs.filter(q=>q.id===k||q.q.includes(k)||(q.say||"").includes(k)||q.opts.some(o=>o.includes(k))).slice(0,40);
+      $("#qres").innerHTML=(res.length?"":'<p class="note">找不到符合的題目。</p>')+res.map(q=>`<button class="qitem" data-id="${q.id}"><small>${q.id}・${esc(q.law)}・${esc(q.cat)}</small><br>${esc(q.q)}</button>`).join("");
+      $("#qres").querySelectorAll(".qitem").forEach(b=>b.onclick=()=>editQ(b.dataset.id))};
+    $("#qs").oninput=e=>{qSearch=e.target.value;draw()};draw();
+  }else{
+    const opts=groups().map(([t,l])=>`<optgroup label="${esc(t)}">${l.map(e=>`<option value="${e.id}"${e.id===lineSel?" selected":""}>${esc(e.title)}</option>`).join("")}</optgroup>`).join("");
+    P.innerHTML=`<h2>劇情台詞</h2><p class="note">一行一句，格式是「角色｜台詞」（中間用全形直線或半形 |）。題目前的台詞請到「題目」分頁改「角色」和「台詞」。</p><label style="margin-top:10px">選擇章節或單集<select id="lsel"><option value="">請選擇</option>${opts}</select></label><div id="ledit"></div>`;
+    $("#lsel").onchange=e=>{lineSel=e.target.value;drawLines()};drawLines();
+  }
+}
+function findCont(id){return [...D.chapters,...allEps()].find(e=>e.id===id)}
+function drawLines(){
+  const box=$("#ledit");const c=lineSel&&findCont(lineSel);if(!c){box.innerHTML="";return}
+  const toTxt=l=>(l||[]).map(([w,t])=>w+"｜"+t).join("\n");
+  box.innerHTML=`<h3>開場（${(c.intro||[]).length} 句）</h3><textarea id="lin" rows="10">${esc(toTxt(c.intro))}</textarea><h3>尾聲（${(c.outro||[]).length} 句）</h3><textarea id="lout" rows="6">${esc(toTxt(c.outro))}</textarea><div style="margin-top:10px"><button class="btn" id="lsave">儲存這一集的台詞</button></div><p class="msg" id="msg" role="status"></p>`;
+  $("#lsave").onclick=()=>{
+    const parse=t=>t.split("\n").map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.split(/[｜|]/);return m.length<2?null:[m[0].trim(),m.slice(1).join("｜").trim()]});
+    const a=parse($("#lin").value),b=parse($("#lout").value);
+    if(a.includes(null)||b.includes(null)){$("#msg").className="msg err";$("#msg").textContent="有一行少了「｜」，請用「角色｜台詞」的格式。";return}
+    c.intro=a;c.outro=b;bankDirty=true;updateBar();$("#msg").className="msg";$("#msg").textContent="已暫存，按下方「發布到 GitHub」才會生效。";
+  };
+}
+function editQ(id){
+  const q=D.qs.find(x=>x.id===id);if(!q)return;
+  $("#qedit").innerHTML=`<div class="panel" style="margin-top:12px;background:#0e1013"><h3>編輯 ${q.id}</h3>
+  <div class="grid"><label>出場角色<input type="text" id="eWho" value="${esc(q.who||"")}"></label><label>角色台詞<input type="text" id="eSay" value="${esc(q.say||"")}"></label></div>
+  <label style="margin-top:8px">題目<textarea id="eQ" rows="3">${esc(q.q)}</textarea></label>
+  <div class="grid" style="margin-top:8px">${q.opts.map((o,i)=>`<label>選項 ${"ABCD"[i]}<input type="text" class="eO" value="${esc(o)}"></label>`).join("")}</div>
+  <label style="margin-top:8px">正確答案<select id="eA">${q.opts.map((o,i)=>`<option value="${i}"${i===q.a?" selected":""}>${"ABCD"[i]}</option>`).join("")}</select></label>
+  <label style="margin-top:8px">解析<textarea id="eEx" rows="4">${esc(q.ex)}</textarea></label>
+  <p class="note" style="margin-top:8px">引用條文：${esc((q.refs||[]).join("、"))}（條文本身來自全國法規資料庫，這裡不提供修改）</p>
+  <div style="margin-top:10px"><button class="btn" id="eSave">儲存這一題</button></div><p class="msg" id="msg" role="status"></p></div>`;
+  $("#eSave").onclick=()=>{
+    const opts=[...document.querySelectorAll(".eO")].map(x=>x.value.trim());
+    if(!$("#eQ").value.trim()||opts.some(o=>!o)||!$("#eEx").value.trim()){$("#msg").className="msg err";$("#msg").textContent="題目、四個選項和解析都不能空白。";return}
+    if(new Set(opts).size<opts.length){$("#msg").className="msg err";$("#msg").textContent="選項不能重複。";return}
+    q.q=$("#eQ").value.trim();q.opts=opts;q.a=+$("#eA").value;q.ex=$("#eEx").value.trim();
+    const w=$("#eWho").value.trim(),s=$("#eSay").value.trim();if(w&&s){q.who=w;q.say=s}else{delete q.who;delete q.say}
+    bankDirty=true;updateBar();$("#msg").className="msg";$("#msg").textContent="已暫存，按下方「發布到 GitHub」才會生效。";
+  };
+  $("#qedit").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+/* ---------- 發布：一次把所有變更做成一個 commit ---------- */
+$("#pub").onclick=async()=>{
+  const btn=$("#pub");btn.disabled=true;const pend=$("#pend");
+  try{
+    pend.textContent="取得最新版本……";
+    const ref=await api("/git/ref/heads/"+encodeURIComponent(G.b));const base=ref.object.sha;
+    const commit=await api("/git/commits/"+base);
+    const files=Object.entries(PENDING).map(([path,b64])=>({path,b64}));
+    if(mediaDirty)files.push({path:"media.json",b64:textToB64(JSON.stringify(MEDIA,null,1)+"\n")});
+    if(bankDirty)files.push({path:"bank.json",b64:textToB64(JSON.stringify(D))});
+    const tree=[];let i=0;
+    for(const f of files){pend.textContent=`上傳檔案 ${++i} / ${files.length}……`;
+      const b=await api("/git/blobs",{method:"POST",body:JSON.stringify({content:f.b64,encoding:"base64"})});tree.push({path:f.path,mode:"100644",type:"blob",sha:b.sha})}
+    pend.textContent="建立版本……";
+    const t=await api("/git/trees",{method:"POST",body:JSON.stringify({base_tree:commit.tree.sha,tree})});
+    const c=await api("/git/commits",{method:"POST",body:JSON.stringify({message:$("#cMsg").value.trim()||"後台更新內容",tree:t.sha,parents:[base]})});
+    await api("/git/refs/heads/"+encodeURIComponent(G.b),{method:"PATCH",body:JSON.stringify({sha:c.sha})});
+    PENDING={};bankDirty=false;mediaDirty=false;updateBar();
+    pend.textContent="已發布！GitHub Pages 通常 1～3 分鐘後更新，前台重新整理就會看到。";render();
+  }catch(e){pend.textContent="發布失敗："+e.message+"。可能是 token 權限不足，或有人同時更新了儲存庫；重新整理後台再試一次。";btn.disabled=false}
+};
+window.addEventListener("beforeunload",e=>{if(Object.keys(PENDING).length||bankDirty||mediaDirty){e.preventDefault();e.returnValue=""}});
+</script>
+</body>
+</html>
