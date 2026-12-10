@@ -203,7 +203,7 @@ const rank=()=>{let n=RANKS[0][1];for(const[r,t]of RANKS)if(score()>=r)n=t;retur
 function bar(){$("#scoreChip").textContent="正義值 "+score();$("#rankChip").textContent=rank()}
 
 /* ---------- 角色立繪 ---------- */
-const ROLE={"姊姊":["#7c3aed","#1f1a17",""],"櫃台":["#94a3b8","#222",""],"蔣教授":["#5b4636","#e5e5e5",""],"阿伯":["#a16207","#d6d3d1",""],"警察":["#1e3a8a","#111",""],"顧以寧":["#334155","#141414",""],"顧以棠":["#f9a8d4","#3b2a1a",""],"顧以安":["#0ea5e9","#1e1e1e",""],"蘇律師":["#f4f4f8","#4a2c1a","律師"],"銷售員":["#facc15","#222",""],"K":["#222831","#0b0b0f",""],"會計":["#8d99ae","#2b2d42",""],"工人阿明":["#6c584c","#1b1b1b",""],"督察":["#1e3a5f","#333",""],"梁組長":["#1e3a5f","#555",""],"陸驍":["#1e3a5f","#121218",""],"程硯":["#d9dde3","#2a2a30",""],"七叔":["#1a1a1a","#8a8a8a",""],"阿豹":["#9b2226","#1a1010",""],"沈秋萍":["#6b705c","#3a3a3a",""],"程雪":["#cdb4db","#2a1a2a",""],"小陳":["#4a7c59","#222",""],"沈牧":["#3f4a3a","#161616",""],"陸律師":["#f4f4f8","#0e0e18","律師"],"顧夫人":["#7b1e3a","#2a1a12",""],"顧以恆":["#2f3e5c","#1b1b22",""],"顧以晴":["#e879f9","#2a1a1a",""],"阿澈":["#f07c2a","#3a2412",""],"小言":["#3b5b8c","#151520",""],"阿嬤":["#9b4f7a","#cfcfd6",""],"周律師":["#f4f4f8","#2b2b3a","律師"],"教授":["#7a4b2a","#3b2a1e","教授"],"法官":["#1d4ed8","#14142a","法官"],"檢察官":["#6d28d9","#14142a","檢察官"],"辯護律師":["#f4f4f8","#2b2b3a","律師"],"消防員":["#c2410c","#1f1f1f",""],"警察":["#1e3a8a","#111",""],"醫師":["#e8f3f3","#333",""]};
+const ROLE={"蘇知微":["#b57b8e","#4a2c1a",""],"陸承":["#3d4a66","#1a1410",""],"姊姊":["#7c3aed","#1f1a17",""],"櫃台":["#94a3b8","#222",""],"蔣教授":["#5b4636","#e5e5e5",""],"阿伯":["#a16207","#d6d3d1",""],"警察":["#1e3a8a","#111",""],"顧以寧":["#334155","#141414",""],"顧以棠":["#f9a8d4","#3b2a1a",""],"顧以安":["#0ea5e9","#1e1e1e",""],"蘇律師":["#f4f4f8","#4a2c1a","律師"],"銷售員":["#facc15","#222",""],"K":["#222831","#0b0b0f",""],"會計":["#8d99ae","#2b2d42",""],"工人阿明":["#6c584c","#1b1b1b",""],"督察":["#1e3a5f","#333",""],"梁組長":["#1e3a5f","#555",""],"陸驍":["#1e3a5f","#121218",""],"程硯":["#d9dde3","#2a2a30",""],"七叔":["#1a1a1a","#8a8a8a",""],"阿豹":["#9b2226","#1a1010",""],"沈秋萍":["#6b705c","#3a3a3a",""],"程雪":["#cdb4db","#2a1a2a",""],"小陳":["#4a7c59","#222",""],"沈牧":["#3f4a3a","#161616",""],"陸律師":["#f4f4f8","#0e0e18","律師"],"顧夫人":["#7b1e3a","#2a1a12",""],"顧以恆":["#2f3e5c","#1b1b22",""],"顧以晴":["#e879f9","#2a1a1a",""],"阿澈":["#f07c2a","#3a2412",""],"小言":["#3b5b8c","#151520",""],"阿嬤":["#9b4f7a","#cfcfd6",""],"周律師":["#f4f4f8","#2b2b3a","律師"],"教授":["#7a4b2a","#3b2a1e","教授"],"法官":["#1d4ed8","#14142a","法官"],"檢察官":["#6d28d9","#14142a","檢察官"],"辯護律師":["#f4f4f8","#2b2b3a","律師"],"消防員":["#c2410c","#1f1f1f",""],"警察":["#1e3a8a","#111",""],"醫師":["#e8f3f3","#333",""]};
 function hue(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h}
 const CAT=`<svg viewBox="0 0 200 230" aria-hidden="true"><path d="M40 230 Q44 150 100 146 Q156 150 160 230Z" fill="#f0a24a"/><path d="M60 70 L70 20 L96 56 Z M140 70 L130 20 L104 56Z" fill="#e88f33"/><ellipse cx="100" cy="98" rx="52" ry="48" fill="#f0a24a"/><path d="M70 84 h18 M112 84 h18" stroke="#7a3d10" stroke-width="5" stroke-linecap="round"/><circle cx="80" cy="100" r="7" fill="#2a2235"/><circle cx="120" cy="100" r="7" fill="#2a2235"/><path d="M94 116 L100 122 L106 116Z" fill="#c44"/><path d="M60 118 H30 M60 126 H34 M140 118 H170 M140 126 H166" stroke="#7a3d10" stroke-width="3"/><path d="M150 210 Q195 190 180 150" stroke="#e88f33" stroke-width="14" fill="none" stroke-linecap="round"/></svg>`;
 const DOC=`<svg viewBox="0 0 200 230" aria-hidden="true"><rect x="45" y="30" width="110" height="150" rx="8" fill="#f4efe1" stroke="#b9ab84" stroke-width="4"/><path d="M65 65 H135 M65 90 H135 M65 115 H120 M65 140 H110" stroke="#9a8c66" stroke-width="6" stroke-linecap="round"/><circle cx="135" cy="160" r="22" fill="none" stroke="#cf2f2a" stroke-width="5"/><path d="M125 160 h20" stroke="#cf2f2a" stroke-width="5"/></svg>`;
@@ -216,9 +216,17 @@ const okSrc=u=>typeof u==="string"&&(/^media\/[\w.-]+\.(png|jpe?g|webp|gif)$/.te
 const blob=id=>typeof id==="string"&&/^media\/[\w.-]+$/.test(id)?id:null;
 /* 藍時澄差分：開庭穿檢察官袍、每次開庭換髮色（以紅髮為主）；非開庭穿便服 */
 let PCTX={ep:"",kind:"",text:""};
+const LSC_CASUAL_EPS=new Set(["z1","z2","z3","z4","z5","z6"]);
+const FEM=new Set(["蘇律師","蘇知微","何曼瑤","陳媽媽","顧夫人","林婉清","K","程雪","沈秋萍","小禾","李艷嬌","顧老太太"]);
 const LSC_HAIR=["red","red","red","pink","red","ash","red","red","pink","ash"];
+let QCTX=null;
+function qctx(id){
+  if(!QCTX){QCTX={};const add=e=>(e.qs||[]).forEach(x=>QCTX[x]={ep:e.id,kind:e.kind||"",place:e.place||""});
+    ["chapters","eps","eps2","eps3","eps4"].forEach(k=>(D[k]||[]).forEach(add));(D.arcs||[]).forEach(a=>a.eps.forEach(add));}
+  return QCTX[id]||{};
+}
 function lscSrc(casual){
-  const t=PCTX.text||"",robe=!casual&&(PCTX.kind==="court"||/庭/.test(PCTX.place||"")||!PCTX.ep);
+  const t=PCTX.text||"",robe=!casual&&!LSC_CASUAL_EPS.has(PCTX.ep)&&!/家裡|餐桌|在家|回家/.test(t)&&(PCTX.kind==="court"||/法庭|偵查庭|調查庭|審判庭/.test(PCTX.place||"")||!PCTX.ep);
   let e=/笑|哈|呵/.test(t)?"laugh":/微笑|點頭|溫柔|謝謝|放心|乖/.test(t)?"smile":/^（[^）]*）$|^……$|沉默/.test(t)?"neutral":"talk";
   if(!robe)return `img/lsc_casual_red_${e==="neutral"?"talk":e}.png`;
   let h=0;for(const ch of PCTX.ep)h+=ch.charCodeAt(0);
@@ -235,7 +243,7 @@ function actor(name){
   <path d="M22 230 Q30 150 100 140 Q170 150 178 230Z" fill="url(#g${hue(name)})"/>
   <path d="M100 142 L84 230 M100 142 L116 230" stroke="${trim}" stroke-width="10" fill="none"/>
   <rect x="88" y="118" width="24" height="28" rx="8" fill="#f2c9a6"/>
-  <ellipse cx="100" cy="88" rx="40" ry="44" fill="#f6d2b2"/>
+  ${FEM.has(name)?`<path d="M56 84 Q46 150 70 172 L84 168 Q64 130 66 90 Z M144 84 Q154 150 130 172 L116 168 Q136 130 134 90 Z" fill="${hair}"/>`:""}<ellipse cx="100" cy="88" rx="40" ry="44" fill="#f6d2b2"/>
   <path d="M58 86 Q58 38 100 38 Q144 38 142 86 Q132 60 100 58 Q70 60 58 86Z" fill="${hair}"/>
   <circle cx="86" cy="92" r="4.5" fill="#2a2235"/><circle cx="114" cy="92" r="4.5" fill="#2a2235"/>
   <path d="M90 110 Q100 117 110 110" stroke="#9b4b4b" stroke-width="3" fill="none" stroke-linecap="round"/>
@@ -528,7 +536,7 @@ function startQuiz(list,label){
   function one(){
     const q=list[i];
     $("#vQuiz").innerHTML=`<div class="qcard"><div class="qhead"><span>${esc(label)}</span><span>${i+1} / ${list.length}・答對 ${right}</span></div><div class="qbody">
-    ${q.who?`<div class="who2">${(PCTX={ep:"",kind:"",text:q.say||""},portrait(q.who))}<p><b>${esc(q.who)}</b>${esc(q.say)}</p></div>`:""}<div id="qb"></div></div></div>`;
+    ${q.who?`<div class="who2">${(PCTX=Object.assign({ep:"",kind:"",place:""},qctx(q.id),{text:q.say||""}),portrait(q.who))}<p><b>${esc(q.who)}</b>${esc(q.say)}</p></div>`:""}<div id="qb"></div></div></div>`;
     show("vQuiz");
     renderQ($("#qb"),q,()=>{i++;i<list.length?one():end()},i===list.length-1?"看成績":"下一題",
       {picked:picked[i],onPick:p=>{picked[i]=p;if(p===q.a)right++},nav:{prev:i>0?()=>{i--;one()}:null}});
