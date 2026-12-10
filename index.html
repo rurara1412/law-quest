@@ -648,7 +648,7 @@ async function fetchBank(){
         }catch(e){txt=null}
       }
       if(txt===null){
-        if(t===0){const r2=await fetch("bank.json");if(!r2.ok)throw new Error("HTTP "+r2.status);$("#loadPct").textContent="下載中……";txt=await r2.text()}
+        if(t===0){const r2=await fetch("bank.json",{cache:"no-cache"});if(!r2.ok)throw new Error("HTTP "+r2.status);$("#loadPct").textContent="下載中……";txt=await r2.text()}
         else{$("#loadPct").textContent="重新下載中……";txt=await res.text()}
       }
       return JSON.parse(txt);
