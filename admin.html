@@ -82,7 +82,7 @@ summary{cursor:pointer;font-weight:700;padding:4px 0}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const KINDS=[["school","校園／教室"],["home","室內／住家"],["night","夜晚／街頭"],["court","法院"],["office","辦公室／城市"]];
-const DEF_P={"陸律師":"img/lu.png","沈牧":"img/shenmu.png","顧以恆":"img/gu.png"};
+const DEF_P={"陸律師":"img/lu.png","沈牧":"img/shenmu.png","顧以恆":"img/gu.png","藍時澄":"img/lan_shicheng.png","藍時懷":"img/lan_shihuai.png","顧以晴":"img/gu_yiqing.png","顧以寧":"img/gu_yining.png","顧以安":"img/gu_yian.png","以安（十歲）":"img/gu_yian_child.png"};
 let G={},D=null,MEDIA={portraits:{},scenes:{}},bankDirty=false,mediaDirty=false,PENDING={},PREVIEW={},tab="p",qSearch="",lineSel="";
 
 /* ---------- GitHub API ---------- */
@@ -122,7 +122,7 @@ function speakers(){
   const set=new Set(Object.keys(DEF_P)),add=l=>(l||[]).forEach(([w])=>set.add(w));
   D.chapters.forEach(c=>add(c.intro));allEps().forEach(e=>{add(e.intro);add(e.outro)});
   D.qs.forEach(q=>{if(q.who)set.add(q.who)});["四姊妹","四人"].forEach(x=>set.delete(x));
-  const main=["陸律師","沈牧","顧以恆","顧夫人","陸驍","程硯","周律師","蘇律師","蔣教授","顧以寧","顧以晴","顧以棠","顧以安","阿澈","小言","判判","K","七叔","林會計師"];
+  const main=["陸律師","沈牧","顧以恆","顧夫人","陸驍","程硯","周律師","蘇律師","蔣教授","顧以寧","顧以晴","顧以棠","顧以安","阿澈","小言","判判","K","七叔","嚴會計師","藍時澄","藍時懷"];
   return [...main.filter(x=>set.has(x)),...[...set].filter(x=>!main.includes(x)).sort()];
 }
 function allEps(){return [...(D.eps||[]),...(D.eps2||[]),...(D.eps3||[]),...(D.eps4||[]),...(D.arcs||[]).flatMap(a=>a.eps)]}
@@ -147,7 +147,7 @@ function render(){
   if(tab==="p"||tab==="s"){
     const field=tab==="p"?"portraits":"scenes";
     const row=(cls,key,label,cur,def)=>`<div class="row ${cls}"><div class="th">${cur?thumb(cur):def?thumb(def):"預設"}</div><div><b>${esc(label)}</b>${cur&&PREVIEW[cur]?'<span class="tag">未發布</span>':""}<small>${cur?esc(cur):def?"內建圖片":"使用遊戲內建的手繪"}</small></div><div class="acts"><label>上傳<input type="file" accept="image/png,image/jpeg,image/webp" data-k="${esc(key)}"></label>${cur?`<button class="btn alt sm" data-rm="${esc(key)}">還原</button>`:""}</div></div>`;
-    let h=tab==="p"?`<h2>角色立繪</h2><p class="note">建議用去背 PNG，大約 400×500。上傳後會自動縮小。</p>`+speakers().map(n=>row("",n,n,MEDIA.portraits[n],DEF_P[n])).join("")
+    let h=tab==="p"?`<h2>角色立繪</h2><p class="note">建議用去背 PNG，大約 400×500。上傳後會自動縮小。</p>`+[...new Set([...speakers(),"藍時懷（男）"])].map(n=>row("",n,n,MEDIA.portraits[n],DEF_P[n])).join("")
       :`<h2>場景背景</h2><p class="note">建議用橫式 JPG，大約 1200×700。「單集」設定優先於「場景類型」。</p><h3>依場景類型</h3>`+KINDS.map(([k,l])=>row("sc",k,l,MEDIA.scenes[k])).join("")+
         `<h3>指定單集</h3>`+groups().map(([t,l])=>`<details><summary>${esc(t)}</summary>${l.map(e=>row("sc",e.id,e.title,MEDIA.scenes[e.id])).join("")}</details>`).join("");
     P.innerHTML=h+`<p class="msg" id="msg" role="status"></p>`;

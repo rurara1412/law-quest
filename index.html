@@ -22,6 +22,7 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.gpick{position:fixed;inset:0;z-index:50;background:rgba(5,4,10,.72);display:flex;align-items:center;justify-content:center;padding:16px}.gpick .panel{max-width:440px;width:100%}.gpick .row{display:flex;gap:12px;flex-wrap:wrap}.gpick .row .btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:140px}.gpick .gp{display:block;width:110px;height:138px;overflow:hidden}.gpick .gp img,.gpick .gp svg{width:100%;height:100%;object-fit:contain}
 </style>
 </head>
 <body>
@@ -193,24 +194,37 @@ let D=null,QI={};
 let S={ans:{},fav:{},ch:{},unlockAll:false};
 try{const r=localStorage.getItem("lawquest2");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 const save=()=>{try{localStorage.setItem("lawquest2",JSON.stringify(S))}catch(e){}};
+const GX={"{妹妹}":["妹妹","弟弟"],"{妳}":["妳","你"],"{她}":["她","他"],"{小姐}":["小姐","先生"]};
+const gx=t=>String(t??"").replace(/\{妹妹\}|\{妳\}|\{她\}|\{小姐\}/g,m=>GX[m][S.gender==="m"?1:0]);
+const gname=()=>S.gender==="m"?"男生":"女生";
 const RANKS=[[0,"見習生"],[100,"法律系新生"],[300,"法學研究生"],[600,"實習律師"],[1000,"執業律師"],[1600,"檢察官"],[2400,"法官"],[3400,"高等法院法官"],[5000,"大法官"]];
 const score=()=>Object.values(S.ans).filter(v=>v===1).length*10;
 const rank=()=>{let n=RANKS[0][1];for(const[r,t]of RANKS)if(score()>=r)n=t;return n};
 function bar(){$("#scoreChip").textContent="正義值 "+score();$("#rankChip").textContent=rank()}
 
 /* ---------- 角色立繪 ---------- */
-const ROLE={"姊姊":["#7c3aed","#1f1a17",""],"櫃台":["#94a3b8","#222",""],"蔣教授":["#5b4636","#e5e5e5",""],"阿伯":["#a16207","#d6d3d1",""],"警察":["#1e3a8a","#111",""],"顧以寧":["#334155","#141414",""],"顧以棠":["#f9a8d4","#3b2a1a",""],"顧以安":["#0ea5e9","#1e1e1e",""],"蘇律師":["#f4f4f8","#4a2c1a","律師"],"銷售員":["#facc15","#222",""],"K":["#222831","#0b0b0f",""],"會計":["#8d99ae","#2b2d42",""],"工人阿明":["#6c584c","#1b1b1b",""],"督察":["#1e3a5f","#333",""],"林組長":["#1e3a5f","#555",""],"陸驍":["#1e3a5f","#121218",""],"程硯":["#d9dde3","#2a2a30",""],"七叔":["#1a1a1a","#8a8a8a",""],"阿豹":["#9b2226","#1a1010",""],"沈秋萍":["#6b705c","#3a3a3a",""],"程雪":["#cdb4db","#2a1a2a",""],"小陳":["#4a7c59","#222",""],"沈牧":["#3f4a3a","#161616",""],"陸律師":["#f4f4f8","#0e0e18","律師"],"顧夫人":["#7b1e3a","#2a1a12",""],"顧以恆":["#2f3e5c","#1b1b22",""],"顧以晴":["#e879f9","#2a1a1a",""],"阿澈":["#f07c2a","#3a2412",""],"小言":["#3b5b8c","#151520",""],"阿嬤":["#9b4f7a","#cfcfd6",""],"周律師":["#f4f4f8","#2b2b3a","律師"],"教授":["#7a4b2a","#3b2a1e","教授"],"法官":["#1d4ed8","#14142a","法官"],"檢察官":["#6d28d9","#14142a","檢察官"],"辯護律師":["#f4f4f8","#2b2b3a","律師"],"消防員":["#c2410c","#1f1f1f",""],"警察":["#1e3a8a","#111",""],"醫師":["#e8f3f3","#333",""]};
+const ROLE={"姊姊":["#7c3aed","#1f1a17",""],"櫃台":["#94a3b8","#222",""],"蔣教授":["#5b4636","#e5e5e5",""],"阿伯":["#a16207","#d6d3d1",""],"警察":["#1e3a8a","#111",""],"顧以寧":["#334155","#141414",""],"顧以棠":["#f9a8d4","#3b2a1a",""],"顧以安":["#0ea5e9","#1e1e1e",""],"蘇律師":["#f4f4f8","#4a2c1a","律師"],"銷售員":["#facc15","#222",""],"K":["#222831","#0b0b0f",""],"會計":["#8d99ae","#2b2d42",""],"工人阿明":["#6c584c","#1b1b1b",""],"督察":["#1e3a5f","#333",""],"梁組長":["#1e3a5f","#555",""],"陸驍":["#1e3a5f","#121218",""],"程硯":["#d9dde3","#2a2a30",""],"七叔":["#1a1a1a","#8a8a8a",""],"阿豹":["#9b2226","#1a1010",""],"沈秋萍":["#6b705c","#3a3a3a",""],"程雪":["#cdb4db","#2a1a2a",""],"小陳":["#4a7c59","#222",""],"沈牧":["#3f4a3a","#161616",""],"陸律師":["#f4f4f8","#0e0e18","律師"],"顧夫人":["#7b1e3a","#2a1a12",""],"顧以恆":["#2f3e5c","#1b1b22",""],"顧以晴":["#e879f9","#2a1a1a",""],"阿澈":["#f07c2a","#3a2412",""],"小言":["#3b5b8c","#151520",""],"阿嬤":["#9b4f7a","#cfcfd6",""],"周律師":["#f4f4f8","#2b2b3a","律師"],"教授":["#7a4b2a","#3b2a1e","教授"],"法官":["#1d4ed8","#14142a","法官"],"檢察官":["#6d28d9","#14142a","檢察官"],"辯護律師":["#f4f4f8","#2b2b3a","律師"],"消防員":["#c2410c","#1f1f1f",""],"警察":["#1e3a8a","#111",""],"醫師":["#e8f3f3","#333",""]};
 function hue(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h}
 const CAT=`<svg viewBox="0 0 200 230" aria-hidden="true"><path d="M40 230 Q44 150 100 146 Q156 150 160 230Z" fill="#f0a24a"/><path d="M60 70 L70 20 L96 56 Z M140 70 L130 20 L104 56Z" fill="#e88f33"/><ellipse cx="100" cy="98" rx="52" ry="48" fill="#f0a24a"/><path d="M70 84 h18 M112 84 h18" stroke="#7a3d10" stroke-width="5" stroke-linecap="round"/><circle cx="80" cy="100" r="7" fill="#2a2235"/><circle cx="120" cy="100" r="7" fill="#2a2235"/><path d="M94 116 L100 122 L106 116Z" fill="#c44"/><path d="M60 118 H30 M60 126 H34 M140 118 H170 M140 126 H166" stroke="#7a3d10" stroke-width="3"/><path d="M150 210 Q195 190 180 150" stroke="#e88f33" stroke-width="14" fill="none" stroke-linecap="round"/></svg>`;
 const DOC=`<svg viewBox="0 0 200 230" aria-hidden="true"><rect x="45" y="30" width="110" height="150" rx="8" fill="#f4efe1" stroke="#b9ab84" stroke-width="4"/><path d="M65 65 H135 M65 90 H135 M65 115 H120 M65 140 H110" stroke="#9a8c66" stroke-width="6" stroke-linecap="round"/><circle cx="135" cy="160" r="22" fill="none" stroke="#cf2f2a" stroke-width="5"/><path d="M125 160 h20" stroke="#cf2f2a" stroke-width="5"/></svg>`;
 /* ---------- 角色與場景圖片 ---------- */
-const DEF_P={"陸律師":"img/lu.png","沈牧":"img/shenmu.png","顧以恆":"img/gu.png"};
+const DEF_P={"陸律師":"img/lu.png","沈牧":"img/shenmu.png","顧以恆":"img/gu.png","藍時澄":"img/lan_shicheng.png","藍時懷":"img/lan_shihuai.png","顧以晴":"img/gu_yiqing.png","顧以寧":"img/gu_yining.png","顧以安":"img/gu_yian.png","以安（十歲）":"img/gu_yian_child.png"};
 let MEDIA={portraits:{},scenes:{}},LOCAL={p:{},s:{}},MDB=null,MAS=null,CANEDIT=false;
 try{const r=localStorage.getItem("lawquest_media_local");if(r)LOCAL=Object.assign(LOCAL,JSON.parse(r))}catch(e){}
 const saveLocal=()=>{try{localStorage.setItem("lawquest_media_local",JSON.stringify(LOCAL));return true}catch(e){return false}};
 const okSrc=u=>typeof u==="string"&&(/^media\/[\w.-]+\.(png|jpe?g|webp|gif)$/.test(u)||/^img\/[\w-]+\.png$/.test(u)||/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(u));
 const blob=id=>typeof id==="string"&&/^media\/[\w.-]+$/.test(id)?id:null;
-function pSrc(w){const u=LOCAL.p[w]||blob(MEDIA.portraits[w])||DEF_P[w];return okSrc(u)?u:null}
+/* 藍時澄差分：開庭穿檢察官袍、每次開庭換髮色（以紅髮為主）；非開庭穿便服 */
+let PCTX={ep:"",kind:"",text:""};
+const LSC_HAIR=["red","red","red","pink","red","ash","red","red","pink","ash"];
+function lscSrc(casual){
+  const t=PCTX.text||"",robe=!casual&&(PCTX.kind==="court"||/庭/.test(PCTX.place||"")||!PCTX.ep);
+  let e=/笑|哈|呵/.test(t)?"laugh":/微笑|點頭|溫柔|謝謝|放心|乖/.test(t)?"smile":/^（[^）]*）$|^……$|沉默/.test(t)?"neutral":"talk";
+  if(!robe)return `img/lsc_casual_red_${e==="neutral"?"talk":e}.png`;
+  let h=0;for(const ch of PCTX.ep)h+=ch.charCodeAt(0);
+  return `img/lsc_robe_${PCTX.ep?LSC_HAIR[h%10]:"red"}_${e}.png`;
+}
+function pSrc(w){if(w==="藍時懷"&&S.gender==="m"){const m=LOCAL.p["藍時懷（男）"]||blob(MEDIA.portraits["藍時懷（男）"]);return okSrc(m)?m:null}const u=LOCAL.p[w]||blob(MEDIA.portraits[w])||(w==="藍時澄"?lscSrc():w==="姊姊"?lscSrc(true):null)||DEF_P[w];return okSrc(u)?u:null}
 function sSrc(id,kind){const u=(id&&(LOCAL.s[id]||blob(MEDIA.scenes[id])))||(kind&&(LOCAL.s[kind]||blob(MEDIA.scenes[kind])));return okSrc(u)?u:null}
 function portrait(w){const u=pSrc(w);if(u)return `<img src="${esc(u)}" alt="">`;return portraitDraw(w)}
 function portraitDraw(w){return w==="旁白"?SCALE:w==="判判"?CAT:(w==="案件卷宗"||w==="家族會議")?DOC:actor(w)}
@@ -261,7 +275,7 @@ function artHTML(id){
 function renderQ(box,q,onNext,nextLabel,o={}){
   const nav=o.nav;
   box.innerHTML=`${nav?`<div class="qnav"><button class="qp"${nav.prev?"":" disabled"}>‹ 上一題</button><span>${o.picked!=null?"回顧中":""}</span><button class="qn" disabled>下一題 ›</button></div>`:""}<div class="qtag"><span>${esc(q.law)}</span><span>${esc(q.type)}題</span><span>${esc(q.cat)}</span></div>
-  <p class="qq">${esc(q.q)}</p><div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><b>${"ABCD"[i]}</b><span>${esc(o)}</span></button>`).join("")}</div><div class="fbw"></div>`;
+  <p class="qq">${esc(gx(q.q))}</p><div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><b>${"ABCD"[i]}</b><span>${esc(gx(o))}</span></button>`).join("")}</div><div class="fbw"></div>`;
   if(nav&&nav.prev)box.querySelector(".qp").onclick=nav.prev;
   const choose=(i,fresh)=>{
     const ok=i===q.a;
@@ -270,7 +284,7 @@ function renderQ(box,q,onNext,nextLabel,o={}){
     srsUpdate(q,ok);save();bar();o.onPick&&o.onPick(i)}
     const fw=box.querySelector(".fbw");
     fw.innerHTML=`<div class="fb"><span class="stamp ${ok?"ok":"bad"}">${ok?"判決正確":"再想想"}</span>
-    <p class="ex">${ok?"":"正確答案是 <b>"+"ABCD"[q.a]+". "+esc(q.opts[q.a])+"</b>。"}${esc(q.ex)}</p>
+    <p class="ex">${ok?"":"正確答案是 <b>"+"ABCD"[q.a]+". "+esc(gx(q.opts[q.a]))+"</b>。"}${esc(gx(q.ex))}</p>
     ${q.case?`<div class="casebox"><div class="ch">實際判決</div><b>${esc(q.case.n)}</b><small>（${esc(q.case.d)}）</small><p>${esc(q.case.s)}</p><a href="${esc(q.case.u)}" target="_blank" rel="noopener">${caseLinkLabel(q.case.u)}</a><small class="cn">以上摘要由 AI 整理，內容以判決原文為準。</small></div>`:caseHint(q)}
     ${q.refs.map(artHTML).join("")}
     <div class="row"><button class="fav${S.fav[q.id]?" on":""}">${S.fav[q.id]?"已收藏":"收藏這題"}</button><button class="btn nx">${esc(nextLabel)}</button></div></div>`;
@@ -284,6 +298,16 @@ function renderQ(box,q,onNext,nextLabel,o={}){
 }
 
 /* ---------- 標題畫面 ---------- */
+function pickGender(done){
+  if(document.querySelector(".gpick"))return;
+  const ov=document.createElement("div");ov.className="gpick";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-label","選擇角色");
+  const face=g=>g==="m"?(pSrc("藍時懷（男）")?`<img src="${esc(pSrc("藍時懷（男）"))}" alt="">`:portraitDraw("藍時懷")):`<img src="${esc(DEF_P["藍時懷"])}" alt="">`;
+  ov.innerHTML=`<div class="panel"><h2 style="margin:0 0 6px">你是藍時懷</h2><p class="muted" style="margin:0 0 14px">法律系學生，姊姊藍時澄是地檢署檢察官。請選擇你的角色，之後也可以在首頁切換。</p><div class="row">${[["f","女生"],["m","男生"]].map(([g,l])=>`<button class="btn${S.gender===g?"":" alt"}" data-g="${g}"><span class="gp">${face(g)}</span>${l}</button>`).join("")}</div>${S.gender?'<button class="btn alt gc" style="margin-top:10px">取消</button>':""}</div>`;
+  document.body.appendChild(ov);
+  ov.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{S.gender=b.dataset.g;save();ov.remove();done&&done()});
+  const c=ov.querySelector(".gc");if(c)c.onclick=()=>ov.remove();
+  ov.querySelector("[data-g]").focus();
+}
 function renderTitle(){
   const done=Object.keys(S.ans).length,right=Object.values(S.ans).filter(v=>v===1).length;
   const chDone=D.chapters.filter(c=>S.ch[c.id]!=null).length;
@@ -293,15 +317,16 @@ function renderTitle(){
   <path d="M0 290 L800 250 V330 H0Z" fill="#120d26"/></svg>
   <div class="tx"><h1>法庭冒險</h1><p>從填下「法律系」志願的高三生，一路走到穿上藍色法袍的法官。12 章主線、${D.arcs.length} 部特別篇、${D.eps.length+(D.eps2||[]).length+(D.eps3||[]).length+(D.eps4||[]).length} 集小劇場、${D.qs.length.toLocaleString()} 題民法、刑法、消保、著作權、財經勞動法規題庫，每題都附條號與官方條文。</p></div></div>
   <div class="menu"><button class="mi big" id="mStory"><h3>${chDone?"繼續故事":"開始故事"}</h3><span>已完成 ${chDone} / ${D.chapters.length} 章・跟著周律師走過你的法律人生</span></button>
-  ${D.arcs.map((A,ai)=>`<button class="mi big sp" data-a="${ai}" style="background:${A.color};border-color:${A.color}"><h3>特別篇：${esc(A.title)}</h3><span>${["私生子 vs 正妻的律師・認領、剩餘財產、歸扣、特留分","臥底警察、黑醫與詐騙集團・組織犯罪、洗錢、偽證、再審","假帳、逃稅與駭客・個資法、稅法、公司法、證交法、勞基法、走私"][ai]||""}・${A.eps.length} 集</span></button>`).join("")}
+  ${D.arcs.map((A,ai)=>`<button class="mi big sp" data-a="${ai}" style="background:${A.color};border-color:${A.color}"><h3>特別篇：${esc(A.title)}</h3><span>${["私生子 vs 正妻的律師・認領、剩餘財產、歸扣、特留分","臥底警察、黑醫與詐騙集團・組織犯罪、洗錢、偽證、再審","假帳、逃稅與駭客・個資法、稅法、公司法、證交法、勞基法、走私","藍時澄、陸承與蘇律師的大學往事・審判公開、告訴乃論、法庭秩序、獎學金、時效、拍賣與古物","家教學生的少年事件・少年法院、輔佐人、不公開審理、保護處分、塗銷、警察盤查"][ai]||""}・${A.eps.length} 集</span></button>`).join("")}
   <button class="mi" id="mEps"><h3>小劇場</h3><span>四季 ${D.eps.length+(D.eps2||[]).length+(D.eps3||[]).length+(D.eps4||[]).length} 集・503 室、四姊妹的購物車、陸大律師補習班、深夜的卷宗</span></button>
   <button class="mi" id="mPrac"><h3>刷題模式</h3><span>${D.qs.length.toLocaleString()} 題，可依民法、刑法、主題、題型篩選</span></button>
   <button class="mi" id="mWrong"><h3>錯題複習</h3><span>${(srsInit(),Object.keys(S.srs).length)} 題待複習・今日到期 ${dueGs(Object.keys(S.srs)).length}</span></button>
   <button class="mi" id="mFav"><h3>收藏題</h3><span>${Object.keys(S.fav).length} 題</span></button>
+  <button class="mi" id="mWho"><h3>我的角色：藍時懷（${gname()}）</h3><span>點這裡切換男生／女生，劇情稱呼與立繪會跟著改</span></button>
   <button class="mi" id="mCards"><h3>法條卡冊</h3><span>${Object.values(D.arts).filter(a=>a.topic).length} 條核心條文與口訣</span></button></div>
   <div class="stats"><div class="stat"><b>${done}</b><small>已作答</small></div><div class="stat"><b>${done?Math.round(right/done*100):0}%</b><small>正確率</small></div><div class="stat"><b>${esc(rank())}</b><small>目前稱號</small></div></div>
   <p class="muted">條文版本：民法 ${fmt(D.meta.civilDate)}、刑法 ${fmt(D.meta.crimDate)} 最新異動，取自全國法規資料庫。法學理解為入門用的白話整理，正式判斷請以條文、判決與專業意見為準。進度只存在這台裝置的瀏覽器裡。</p>`;
-  $("#mStory").onclick=renderMap;$("#mPrac").onclick=renderPractice;
+  $("#mStory").onclick=renderMap;$("#mWho").onclick=()=>pickGender(renderTitle);if(!S.gender)pickGender(renderTitle);$("#mPrac").onclick=renderPractice;
   $("#mWrong").onclick=()=>startQuiz(reviewList(Object.keys(S.srs),20),"錯題複習");
   $("#mEps").onclick=()=>renderEps(0);document.querySelectorAll(".mi.sp").forEach(b=>b.onclick=()=>renderSp(+b.dataset.a));
   $("#mFav").onclick=()=>startQuiz(D.qs.filter(q=>S.fav[q.id]),"收藏題");
@@ -340,11 +365,12 @@ function play(c,kind,place,onFinish,mode="all"){
   const root=$("#vScene");
   root.innerHTML=`<div class="stage">${bg(kind,c.id)}<span class="place">${esc(place)}</span><span class="prog" id="sProg"></span><div class="actor" id="sActor"></div></div><div class="dlg" id="sDlg"><span class="name" id="sName"></span><p class="say" id="sSay"></p><span class="tap" id="sTap">點一下繼續</span></div><div id="sQ"></div>`;
   show("vScene");
-  const dlg=$("#sDlg");let lastWho=null;
+  const dlg=$("#sDlg");let lastWho=null,lastName=null;
   function prog(s){$("#sProg").textContent=mode==="story"?`劇情 ${i+1} / ${nLines}`:s.end?"尾聲":s.k==null?"序幕":`第 ${s.k+1} / ${c.qs.length} 題・答對 ${right}`}
   function line(s){
     prog(s);
-    if(s.w!==lastWho){$("#sActor").outerHTML=`<div class="actor" id="sActor">${portrait(s.w)}</div>`;lastWho=s.w}
+    PCTX={ep:c.id,kind,place,text:s.s};const pk=s.w+"|"+(pSrc(s.w)||"");
+    if(pk!==lastWho){$("#sActor").outerHTML=`<div class="actor" id="sActor">${portrait(s.w)}</div>`;lastWho=pk}lastName=s.w;
     const nm=$("#sName");nm.textContent=s.w;nm.className="name"+(s.w==="旁白"||s.w==="案件卷宗"||s.w==="家族會議"?" nar":"");
     type(s.s);$("#sTap").classList.remove("hide");dlg.onclick=adv;
   }
@@ -354,7 +380,7 @@ function play(c,kind,place,onFinish,mode="all"){
     if(s.t==="line")return line(s);
     const rev=picked[s.k]!=null;
     if(rev&&s.q.say)line({w:s.q.who,s:s.q.say,k:s.k});
-    else if(!s.q.say)line({w:lastWho&&lastWho!=="案件卷宗"&&lastWho!=="家族會議"?lastWho:"旁白",s:["來，這題你會嗎？","想清楚再選喔。","下一題，專心。","這題很常考。","答錯要洗碗喔。"][s.k%5],k:s.k});
+    else if(!s.q.say)line({w:lastName&&lastName!=="案件卷宗"&&lastName!=="家族會議"?lastName:"旁白",s:["來，這題你會嗎？","想清楚再選喔。","下一題，專心。","這題很常考。","答錯要洗碗喔。"][s.k%5],k:s.k});
     $("#sTap").classList.add("hide");dlg.onclick=null;far=Math.max(far,i);
     const box=document.createElement("div");box.className="panel qbox";$("#sQ").appendChild(box);
     const pj=qSteps.filter(j=>j<i).pop(),nj=qSteps.find(j=>j>i);
@@ -362,7 +388,7 @@ function play(c,kind,place,onFinish,mode="all"){
       {picked:picked[s.k],onPick:p=>{picked[s.k]=p;if(p===s.q.a)right++},nav:{prev:pj!=null?()=>{i=pj;step()}:null}});
     box.scrollIntoView({behavior:"smooth",block:"nearest"});
   }
-  function type(t){clearInterval(typer);const el=$("#sSay");let n=0;el.textContent="";el.dataset.full=t;
+  function type(t){t=gx(t);clearInterval(typer);const el=$("#sSay");let n=0;el.textContent="";el.dataset.full=t;
     const red=matchMedia("(prefers-reduced-motion:reduce)").matches;if(red){el.textContent=t;return}
     typer=setInterval(()=>{n+=2;el.textContent=t.slice(0,n);if(n>=t.length)clearInterval(typer)},28)}
   function adv(){const el=$("#sSay");if(el.textContent.length<(el.dataset.full||"").length){clearInterval(typer);el.textContent=el.dataset.full;return}i++;step()}
@@ -385,10 +411,10 @@ function playChapter(ci){
   });
 }
 const EPK=["home","home","home","home","school","night","home","home","night","office","court","school","home","home","home","home"];
-const EPK2=["home","home","office","school","home","office","office","home"];
-const EPK4=["night","night","home","office","night"];
+const EPK2=["home","home","office","school","home","office","office","home","home","office","court","home","office"];
+const EPK4=["night","night","home","office","night","office","office"];
 const EPK3=["school","office","night","night","office","office","home","home","office","school"];
-const SEASONS=()=>[{t:"第一季：503 室的日常",d:"法律系室友阿澈（熱血衝動）和小言（冷靜毒舌的條文控），還有愛闖禍的貓咪判判。",eps:D.eps,k:EPK,c:"#f07c2a"},{t:"第二季：顧家四姊妹的購物車",d:"精明的大姊以寧、網紅二姊以晴、天真心軟的三妹以棠、理性精算的四妹以安。唯一的共同興趣是買東西——三妹每次被推銷，都哭著去找法務長陸承。",eps:D.eps2||[],k:EPK2,c:"#c2407a"},{t:"第三季：陸大律師的法學素養補習班",d:"和解之後，設計系大四的沈牧拿出一本一半是 AI 生成的作品集。陸承發現他的著作權法拿了 C 減、必修法學素養補考又補修，終於忍不住親自開課——直到某天師門聚餐，蔣教授抱怨起一棵「毫無法學慧根的朽木」。",eps:D.eps3||[],k:EPK3,c:"#0f766e"},{t:"第四季：深夜的卷宗",d:"案子結束之後，有些話一直沒說出口。深夜的事務所、校外租屋處的頂樓、交保後的小套房、對帳的會議室、被盜的直播間——大人們各自處理各自的法律問題，還有一點說不清的心事。",eps:D.eps4||[],k:EPK4,c:"#7f1d1d"}];
+const SEASONS=()=>[{t:"第一季：503 室的日常",d:"法律系室友阿澈（熱血衝動）和小言（冷靜毒舌的條文控），還有愛闖禍的貓咪判判。",eps:D.eps,k:EPK,c:"#f07c2a"},{t:"第二季：顧家四姊妹的購物車",d:"精明的大姊以寧、網紅二姊以晴、天真心軟的三妹以棠、不再開口說話、只用小白板和家人溝通的四妹以安。唯一的共同興趣是買東西——三妹每次被推銷，都哭著去找法務長陸承。",eps:D.eps2||[],k:EPK2,c:"#c2407a"},{t:"第三季：陸大律師的法學素養補習班",d:"和解之後，設計系大四的沈牧拿出一本一半是 AI 生成的作品集。陸承發現他的著作權法拿了 C 減、必修法學素養補考又補修，終於忍不住親自開課——直到某天師門聚餐，蔣教授抱怨起一棵「毫無法學慧根的朽木」。",eps:D.eps3||[],k:EPK3,c:"#0f766e"},{t:"第四季：深夜的卷宗",d:"案子結束之後，有些話一直沒說出口。深夜的事務所、校外租屋處的頂樓、交保後的小套房、對帳的會議室、被盜的直播間——大人們各自處理各自的法律問題，還有一點說不清的心事。",eps:D.eps4||[],k:EPK4,c:"#7f1d1d"}];
 let curSeason=0;
 function playEp(ei,si=curSeason){
   const S2=SEASONS()[si],e=S2.eps[ei];
@@ -424,7 +450,7 @@ function playSp(ai,i,mode){
   },"quiz");
 }
 function readSp(ai){
-  const A=D.arcs[ai],L=(w,t)=>`<p style="margin:6px 0"><b>${esc(w)}</b>${w==="旁白"?"　":"："}${esc(t)}</p>`;
+  const A=D.arcs[ai],L=(w,t)=>`<p style="margin:6px 0"><b>${esc(w)}</b>${w==="旁白"?"　":"："}${esc(gx(t))}</p>`;
   $("#vMap").innerHTML=`<div class="panel"><h2>完整劇本：${esc(A.title)}</h2><p class="muted" style="margin:0">全 ${A.eps.length} 集，可以一路讀下去；讀完任一集，按下面的按鈕就能直接答那一集的題目。</p><div class="row" style="margin-top:10px"><button class="btn alt" id="rdBack">回特別篇列表</button></div></div>`+
   A.eps.map((e,i)=>`<div class="panel"><p class="muted" style="margin:0">第 ${i+1} 集・${esc(e.place)}</p><h3 style="margin:4px 0 8px">${esc(e.title)}</h3>${e.intro.map(([w,t])=>L(w,t)).join("")}${e.qs.map(id=>QI[id]).filter(q=>q.say).map(q=>L(q.who,q.say)).join("")}${(e.outro||[]).map(([w,t])=>L(w,t)).join("")}<div class="row" style="margin-top:10px"><button class="btn" data-q="${i}">答這一集的 ${e.qs.length} 題</button><button class="btn alt" data-s="${i}">用播放模式看</button></div></div>`).join("");
   $("#rdBack").onclick=()=>renderSp(ai);
@@ -438,7 +464,7 @@ function renderSp(ai){
   <div class="seg" id="spMode" style="margin-top:10px">${["先看劇情","直接答題"].map(v=>`<button class="${spMode()===v?"on":""}" data-v="${v}">${v}</button>`).join("")}</div>
   <div class="row" style="margin-top:10px"><button class="btn alt" id="spRead">讀完整劇本（全 ${A.eps.length} 集）</button></div></div>
   <div class="path">${A.eps.map((e,i)=>{const sc=S.sp[e.id];return `<button class="node" data-i="${i}"><span class="no" style="background:${A.color}">${i+1}</span><span><h3>${esc(e.title)}</h3><small>${esc(e.place)}・${e.qs.length} 題</small></span><span class="stars">${sc==null?"觀看":"★".repeat(Math.round(sc/e.qs.length*3))+"☆".repeat(3-Math.round(sc/e.qs.length*3))}</span></button>`}).join("")}</div>
-  <p class="muted">${["想知道沈牧為什麼突然出現？看完後接著看「暗夜白袍」與「帳本與駭客」。","這一部發生在「顧家遺產風暴」的一年前，三部可以任意順序觀看。","這一部發生在遺產案開庭前三個月，揭開陸驍身分外洩的真正源頭，以及最後和解的關鍵。"][ai]||""}</p>`;
+  <p class="muted">${["想知道沈牧為什麼突然出現？看完後接著看「暗夜白袍」與「帳本與駭客」。","這一部發生在「顧家遺產風暴」的一年前，三部可以任意順序觀看。","這一部發生在遺產案開庭前三個月，揭開陸驍身分外洩的真正源頭，以及最後和解的關鍵。","這一部發生在所有故事的很多年前。最後一集回到現在，接上「顧家遺產風暴」裡藍時懷進事務所實習的開頭。","這一部發生在現在：藍時懷一邊在陸承事務所實習，一邊在姊夫周景行的少年案件當志工。"][ai]||""}</p>`;
   $("#vMap").querySelectorAll(".node").forEach(b=>b.onclick=()=>playSp(ai,+b.dataset.i));
   $("#spMode").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.spMode=b.dataset.v;save();renderSp(ai)});
   $("#spRead").onclick=()=>readSp(ai);
@@ -502,7 +528,7 @@ function startQuiz(list,label){
   function one(){
     const q=list[i];
     $("#vQuiz").innerHTML=`<div class="qcard"><div class="qhead"><span>${esc(label)}</span><span>${i+1} / ${list.length}・答對 ${right}</span></div><div class="qbody">
-    ${q.who?`<div class="who2">${portrait(q.who)}<p><b>${esc(q.who)}</b>${esc(q.say)}</p></div>`:""}<div id="qb"></div></div></div>`;
+    ${q.who?`<div class="who2">${(PCTX={ep:"",kind:"",text:q.say||""},portrait(q.who))}<p><b>${esc(q.who)}</b>${esc(q.say)}</p></div>`:""}<div id="qb"></div></div></div>`;
     show("vQuiz");
     renderQ($("#qb"),q,()=>{i++;i<list.length?one():end()},i===list.length-1?"看成績":"下一題",
       {picked:picked[i],onPick:p=>{picked[i]=p;if(p===q.a)right++},nav:{prev:i>0?()=>{i--;one()}:null}});
@@ -540,7 +566,7 @@ function speakers(){
   [...(D.eps||[]),...(D.eps2||[]),...(D.eps3||[]),...(D.eps4||[]),...(D.arcs||[]).flatMap(a=>a.eps)].forEach(e=>{add(e.intro);add(e.outro)});
   D.qs.forEach(q=>{if(q.who)set.add(q.who)});
   ["四姊妹","四人"].forEach(x=>set.delete(x));
-  const main=["陸律師","沈牧","顧以恆","顧夫人","陸驍","程硯","周律師","蘇律師","蔣教授","顧以寧","顧以晴","顧以棠","顧以安","阿澈","小言","判判","K","七叔"];
+  const main=["陸律師","沈牧","顧以恆","顧夫人","陸驍","程硯","周律師","蘇律師","蔣教授","顧以寧","顧以晴","顧以棠","顧以安","阿澈","小言","判判","K","七叔","藍時澄","藍時懷"];
   return [...main.filter(x=>set.has(x)),...[...set].filter(x=>!main.includes(x)).sort()];
 }
 function sceneGroups(){
@@ -570,7 +596,7 @@ function renderAdmin(){
   const row=(cls,key,label,sub,thumb,has,kind)=>`<div class="arow ${cls}"><div class="th">${thumb}</div><div><b>${esc(label)}</b><small>${esc(sub)}</small></div><div class="abtn"><label>上傳<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-k="${esc(key)}" data-kind="${kind}"></label>${has?`<button class="rm" data-k="${esc(key)}" data-kind="${kind}">還原</button>`:""}</div></div>`;
   let body="";
   if(admTab==="p"){
-    const list=speakers().filter(n=>!admQ||n.includes(admQ));
+    const list=[...new Set([...speakers(),"藍時懷（男）"])].filter(n=>!admQ||n.includes(admQ));
     body=`<label class="muted" style="display:block;margin-top:12px">搜尋角色<input type="search" id="admQ" value="${esc(admQ)}" placeholder="例如：陸、沈、顧"></label>`+
       list.map(n=>{const loc=LOCAL.p[n],cl=MEDIA.portraits[n];return row("",n,n,loc?"本機圖片":cl?"雲端圖片":DEF_P[n]?"內建立繪":"預設手繪",portrait(n),!!(loc||cl),"p")}).join("");
   }else{
@@ -612,7 +638,7 @@ async function fetchBank(){
   let last=null;
   for(let t=0;t<3;t++){
     try{
-      const res=await fetch("bank.json",{cache:t?"reload":"default"});
+      const res=await fetch(t?"bank.json?r="+Date.now():"bank.json",{cache:t?"reload":"default"});
       if(!res.ok)throw new Error("HTTP "+res.status);
       let txt=null;
       if(t===0&&res.body&&typeof res.body.getReader==="function"){
@@ -633,7 +659,9 @@ async function fetchBank(){
 function startLoad(){
   $("#vLoad").innerHTML=`<b>正在搬運 6000 份案卷……</b><span id="loadPct">連線中</span>`;
   fetchBank().then(d=>{D=d;D.qs.forEach(q=>QI[q.id]=q);bar();renderTitle();initMedia()})
-  .catch(e=>{$("#vLoad").innerHTML=`<b>題庫載入失敗</b><span>原因：${esc(String(e&&e.message||e)).slice(0,120)}</span><br><button class="btn" id="reLoad" style="margin-top:14px">重新載入</button>`;$("#reLoad").onclick=startLoad});
+  .catch(e=>{const m=String(e&&e.message||e),auth=/40[13]/.test(m);
+    $("#vLoad").innerHTML=`<b>題庫載入失敗</b><span>${auth?"這個視窗的讀取授權已經過期（常見於遊戲更新後、或視窗開著很久）。請按下方按鈕；如果還是不行，請關閉這個視窗再重新打開。":"原因："+esc(m).slice(0,120)}</span><br><button class="btn" id="reLoad" style="margin-top:14px">${auth?"重新整理頁面":"重新載入"}</button>`;
+    $("#reLoad").onclick=auth?()=>{try{location.reload()}catch(_){startLoad()}}:startLoad});
 }
 startLoad();
 }
@@ -646,6 +674,7 @@ body{background:radial-gradient(ellipse at 50% -10%,#1a1c22 0%,#0a0b0e 55%) fixe
 h1,h2,h3{letter-spacing:.04em}
 .top{background:rgba(5,6,8,.92);backdrop-filter:blur(6px);border-bottom:1px solid #2a2d35}
 .top .logo{letter-spacing:.18em}
+.top .logo{white-space:nowrap}@media(max-width:600px){.top .logo::before{display:none}}
 .top .logo::before{content:"CASE FILE · ";font:600 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:var(--amber);vertical-align:middle}
 .chip{background:transparent;border:1px solid #3a3e48;color:#cfcac0;border-radius:3px;font-size:12px;letter-spacing:.08em}
 .btn{border-radius:4px;background:var(--amber);color:#14100a;letter-spacing:.08em;box-shadow:0 0 0 1px #00000040,0 6px 18px -8px #d6a54a80}
