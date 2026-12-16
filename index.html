@@ -23,6 +23,7 @@ button{cursor:pointer}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .gpick{position:fixed;inset:0;z-index:50;background:rgba(5,4,10,.72);display:flex;align-items:center;justify-content:center;padding:16px}.gpick .panel{max-width:440px;width:100%}.gpick .row{display:flex;gap:12px;flex-wrap:wrap}.gpick .row .btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:140px}.gpick .gp{display:block;width:110px;height:138px;overflow:hidden}.gpick .gp img,.gpick .gp svg{width:100%;height:100%;object-fit:contain}
+.choices{display:grid;gap:12px;margin:18px auto 0;max-width:620px}.choice{display:block;width:100%;text-align:center;padding:14px 20px;min-height:52px;border-radius:999px;border:1px solid #d9b45a;background:linear-gradient(180deg,#7a1733f2,#3a0a19f2);color:#f4e3ad;font-family:"Noto Serif TC",serif;font-size:16px;letter-spacing:.06em;box-shadow:0 0 0 3px #d9b45a22,0 8px 18px -10px #000;transition:transform .15s,filter .15s}.choice:hover,.choice:focus-visible{transform:scale(1.02);filter:brightness(1.15)}.choice span::before{content:"✦ ";color:#d9b45a}.afft{position:absolute;top:46px;left:50%;transform:translateX(-50%);z-index:4;background:linear-gradient(180deg,#b8355bee,#6a1029ee);color:#fff3d0;border:1px solid #d9b45a;border-radius:99px;padding:5px 16px;font-size:14px;letter-spacing:.08em;white-space:nowrap;animation:afft 2.2s ease-out forwards;pointer-events:none}@keyframes afft{0%{opacity:0;transform:translate(-50%,8px)}15%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-10px)}}.affp{margin-top:14px}.affp h3{color:#5c0f26}.affp p span{display:inline-block;margin:4px 14px 4px 0}.affp b{color:#c2577a;letter-spacing:2px}
 </style>
 </head>
 <body>
@@ -253,18 +254,74 @@ function actor(name){
 }
 const SCALE=`<svg viewBox="0 0 200 230" aria-hidden="true"><g fill="none" stroke="#f1e7c4" stroke-width="6" stroke-linecap="round"><path d="M100 40 V200 M60 200 H140 M40 70 H160"/><path d="M40 70 L18 130 H62 Z M160 70 L138 130 H182 Z" fill="rgba(241,231,196,.18)"/></g><circle cx="100" cy="36" r="9" fill="#f1e7c4"/></svg>`;
 
-/* ---------- 場景背景 ---------- */
-const SCENES={school:["#ffd9a8","#f7b07a","#a35d3a"],home:["#2b2050","#3b2d6e","#120d26"],night:["#160f33","#33215e","#0a0718"],court:["#d9d4ef","#b8b0dc","#4a3f7a"],office:["#bfe0f2","#8fbfdc","#284b63"]};
+/* ---------- 場景背景（華麗歐風插畫） ---------- */
+const SCENES={school:1,home:1,night:1,court:1,office:1};
 const PLACE={c1:"school",c2:"home",c3:"school",c4:"home",c5:"school",c6:"home",c7:"school",c8:"night",c9:"court",c10:"office",c11:"court",c12:"court"};
-function bg(kind,id){
+function sceneArt(kind,place){
+  const p=place||"";
+  if(/拍賣|典禮|會議廳|禮堂|宴/.test(p))return"gala";
+  if(/頂樓|天台|屋頂|流星|星空/.test(p))return"roof";
+  if(/醫院|診所|病房|加護|醫美/.test(p))return"clinic";
+  if(/夜市|巷|街|騎樓|停車/.test(p))return"night";
+  if(/咖啡|餐廳|便當|超商|飯|酒吧/.test(p))return"cafe";
+  if(/宿舍/.test(p))return"dorm";
+  if(/法庭|地檢|調查庭|偵查|看守所|監獄/.test(p))return"court";
+  if(/事務所|辦公|研究室|公司|工作室|會計|局|署/.test(p))return"office";
+  if(/家|客廳|宅|房間|臥室/.test(p))return"home";
+  if(/學院|學校|教室|中庭|校|補習/.test(p))return"hall";
+  if(/法院/.test(p))return"court";
+  return {school:"hall",court:"court",office:"office",home:"home",night:"night"}[kind]||"hall";
+}
+let BGN=0;
+function bg(kind,id,place){
   const u=sSrc(id,kind);if(u)return `<img class="bg" src="${esc(u)}" alt="">`;
-  const [a,b,c]=SCENES[kind];let art="";
-  if(kind==="school")art=`<rect x="0" y="40" width="800" height="12" fill="${c}" opacity=".5"/>${[0,1,2,3].map(i=>`<rect x="${60+i*190}" y="70" width="140" height="110" rx="6" fill="#fff" opacity=".35"/><path d="M${130+i*190} 70 V180 M${60+i*190} 125 H${200+i*190}" stroke="${c}" stroke-width="4" opacity=".4"/>`).join("")}<rect x="0" y="250" width="800" height="150" fill="${c}" opacity=".55"/><rect x="250" y="210" width="300" height="20" rx="4" fill="${c}"/>`;
-  if(kind==="home")art=`<circle cx="650" cy="80" r="34" fill="#f6e7b0" opacity=".9"/>${Array.from({length:22},(_,i)=>`<circle cx="${(i*137)%800}" cy="${(i*61)%150+10}" r="1.6" fill="#fff" opacity=".7"/>`).join("")}<rect x="40" y="90" width="230" height="150" rx="10" fill="${b}" stroke="#8f7fd6" stroke-width="4"/><path d="M155 90 V240 M40 165 H270" stroke="#8f7fd6" stroke-width="4"/><rect x="0" y="260" width="800" height="140" fill="${c}"/><rect x="520" y="200" width="200" height="70" rx="12" fill="#4b3d86"/>`;
-  if(kind==="night")art=`${Array.from({length:9},(_,i)=>`<path d="M${i*100} 70 Q${i*100+50} 100 ${i*100+100} 70" stroke="#f3c35a" stroke-width="2" fill="none" opacity=".6"/><circle cx="${i*100+50}" cy="95" r="12" fill="#ff7a59" opacity=".85"/>`).join("")}${[0,1,2,3,4].map(i=>`<path d="M${i*170} 260 L${i*170+40} 170 H${i*170+140} L${i*170+170} 260Z" fill="#2c1b52" stroke="#6b4bb0" stroke-width="3"/>`).join("")}<rect x="0" y="260" width="800" height="140" fill="${c}"/>`;
-  if(kind==="court")art=`<path d="M200 90 L400 30 L600 90Z" fill="${c}" opacity=".6"/><rect x="200" y="90" width="400" height="14" fill="${c}" opacity=".6"/>${[0,1,2,3,4].map(i=>`<rect x="${220+i*80}" y="110" width="34" height="150" fill="#fff" opacity=".55"/>`).join("")}<rect x="0" y="260" width="800" height="140" fill="${c}" opacity=".8"/><rect x="230" y="220" width="340" height="50" rx="6" fill="#6b4f2c"/>`;
-  if(kind==="office")art=`${[0,1,2,3,4,5].map(i=>`<rect x="${i*135+10}" y="${120-(i%3)*35}" width="110" height="${200+(i%3)*35}" fill="${c}" opacity="${.35+(i%2)*.2}"/>`).join("")}<rect x="0" y="260" width="800" height="140" fill="${c}"/><rect x="280" y="215" width="240" height="18" rx="4" fill="#e7eef5"/><rect x="330" y="170" width="120" height="48" rx="6" fill="#18303f"/>`;
-  return `<svg class="bg" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sky${kind}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="800" height="400" fill="url(#sky${kind})"/>${art}</svg>`;
+  const v=sceneArt(kind,place),n="g"+(BGN++);
+  const R=(k,x)=>((k*9301+x*49297)%233280)/233280;
+  const glow=(cx,cy,r,c,o)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${n}gl)" opacity="${o}" style="color:${c}"/>`;
+  const rays=(x,o)=>`<path d="M${x} 0 L${x+60} 0 L${x+260} 400 L${x+80} 400Z" fill="#fff6d8" opacity="${o}"/>`;
+  const curtains=c=>`<path d="M0 0 H110 Q80 120 100 260 Q60 330 70 400 H0Z" fill="${c}"/><path d="M800 0 H690 Q720 120 700 260 Q740 330 730 400 H800Z" fill="${c}"/><path d="M0 0 H800 V28 Q600 46 400 30 Q200 46 0 28Z" fill="${c}"/><path d="M0 28 Q200 46 400 30 Q600 46 800 28" stroke="#d9b45a" stroke-width="3" fill="none"/><circle cx="96" cy="250" r="7" fill="#d9b45a"/><circle cx="704" cy="250" r="7" fill="#d9b45a"/>`;
+  const chandelier=(cx,cy,s)=>`<g transform="translate(${cx} ${cy}) scale(${s})"><path d="M0 -60 V0" stroke="#c9a24a" stroke-width="2"/>${glow(0,20,90,"#ffe9a8",.55)}<path d="M-60 10 Q0 50 60 10 M-40 0 Q0 30 40 0" stroke="#d9b45a" stroke-width="3" fill="none"/>${[-60,-30,0,30,60].map(x=>`<circle cx="${x}" cy="${x%60?24:10}" r="4" fill="#fff4c7"/>`).join("")}</g>`;
+  const stars=(k,h)=>Array.from({length:k},(_,i)=>`<circle cx="${(R(i,1)*800)|0}" cy="${(R(i,2)*h)|0}" r="${R(i,3)>.8?1.8:1}" fill="#fff" opacity="${.4+R(i,4)*.6}"/>`).join("");
+  const bokeh=(k,y0,y1,c)=>Array.from({length:k},(_,i)=>`<circle cx="${(R(i,5)*800)|0}" cy="${(y0+R(i,6)*(y1-y0))|0}" r="${6+R(i,7)*18}" fill="${c}" opacity="${.15+R(i,8)*.35}"/>`).join("");
+  const books=(x,w)=>{let s="",cols=["#7a1733","#2f4a6b","#4f6b3a","#8a5a2b","#5b3a6b","#a3355d"];for(let sh=0;sh<5;sh++){let cx=x+6;const y=70+sh*62;s+=`<rect x="${x}" y="${y+48}" width="${w}" height="6" fill="#3b2414"/>`;while(cx<x+w-14){const bw=8+((cx*7+sh*13)%9),bh=34+((cx*3+sh)%14);s+=`<rect x="${cx}" y="${y+48-bh}" width="${bw}" height="${bh}" fill="${cols[(cx+sh)%cols.length]}" opacity=".9"/>`;cx+=bw+2}}return `<rect x="${x-8}" y="50" width="${w+16}" height="330" fill="#4a2c18"/>`+s};
+  const floor=(a,b)=>`<rect x="0" y="300" width="800" height="100" fill="url(#${n}fl)"/><linearGradient id="${n}fl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+  let sky="",art="";
+  if(v==="hall"){sky=["#f7e3c4","#e9b9a0"];
+    art=[0,1,2].map(i=>{const x=150+i*200;return `<path d="M${x} 260 V110 A60 60 0 0 1 ${x+120} 110 V260Z" fill="#fff8e6" opacity=".85"/><path d="M${x+60} 50 V260 M${x} 160 H${x+120}" stroke="#c9a24a" stroke-width="5"/><path d="M${x-8} 262 H${x+128}" stroke="#8a5a2b" stroke-width="8"/>`}).join("")
+      +rays(180,.12)+rays(420,.1)+`<rect x="0" y="262" width="800" height="40" fill="#7a1733"/><path d="M0 262 H800" stroke="#d9b45a" stroke-width="3"/>`+floor("#8a5a3a","#4a2c18")+curtains("#7a1733")+chandelier(400,60,.8)}
+  if(v==="court"){sky=["#5c0f26","#2a0610"];
+    art=`<rect x="0" y="0" width="800" height="300" fill="#4a0b1e"/>${[0,1,2,3,4,5,6].map(i=>`<rect x="${40+i*110}" y="40" width="70" height="230" fill="#5c0f26" stroke="#9c7426" stroke-width="2"/>`).join("")}${[1,6].map(i=>`<rect x="${i*110+5}" y="20" width="34" height="270" fill="url(#${n}col)"/>`).join("")}<linearGradient id="${n}col" x1="0" x2="1"><stop offset="0" stop-color="#9c7426"/><stop offset=".5" stop-color="#f4e3ad"/><stop offset="1" stop-color="#9c7426"/></linearGradient>
+      <path d="M300 220 V90 A100 100 0 0 1 500 90 V220Z" fill="#2a0610" stroke="#d9b45a" stroke-width="4"/>${glow(400,110,120,"#ffd98a",.35)}
+      <g transform="translate(400 85)" stroke="#f4e3ad" stroke-width="4" fill="none" stroke-linecap="round"><path d="M0 0 V80 M-25 80 H25 M-55 18 H55"/><path d="M-55 18 L-70 48 H-40Z M55 18 L40 48 H70Z" fill="#f4e3ad55"/></g>
+      <rect x="180" y="220" width="440" height="70" rx="6" fill="#3b2414" stroke="#d9b45a" stroke-width="3"/><path d="M190 236 H610" stroke="#9c7426" stroke-width="2"/>`
+      +floor("#3a0a19","#1a0408")+curtains("#7a1733")+chandelier(400,30,.6)}
+  if(v==="office"){sky=["#f6c7b8","#8a6aa0"];
+    art=`<rect x="250" y="40" width="300" height="200" fill="url(#${n}dk)"/><linearGradient id="${n}dk" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f4b6a0"/><stop offset=".6" stop-color="#b57ab0"/><stop offset="1" stop-color="#5b3a6b"/></linearGradient>
+      ${Array.from({length:9},(_,i)=>`<rect x="${255+i*33}" y="${150+((i*37)%60)}" width="28" height="${90-((i*37)%60)}" fill="#3b2450" opacity=".85"/>`).join("")}${bokeh(10,150,230,"#ffe7a3")}
+      <path d="M250 40 H550 V240 H250Z M400 40 V240 M250 140 H550" stroke="#d9b45a" stroke-width="6" fill="none"/>`
+      +books(30,180)+books(590,180)+floor("#6a4028","#3b2414")+`<rect x="230" y="270" width="340" height="22" rx="4" fill="#5a3418" stroke="#d9b45a" stroke-width="2"/><path d="M520 270 V236 M505 236 H535 L528 222 H512Z" stroke="#c9a24a" stroke-width="3" fill="#f4e3ad"/>`+glow(520,240,70,"#ffe2a0",.5)}
+  if(v==="home"){sky=["#2a2050","#4a2c5e"];
+    art=`<rect x="0" y="0" width="800" height="300" fill="#f1dcc0"/><rect x="0" y="0" width="800" height="300" fill="url(#${n}wp)"/><pattern id="${n}wp" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M20 4 C26 14 26 20 20 26 C14 20 14 14 20 4Z" fill="#c9a24a" opacity=".22"/></pattern>
+      <rect x="470" y="50" width="220" height="170" rx="8" fill="#1f1640"/>${stars(30,0).replace(/cx="(\d+)" cy="(\d+)"/g,(m,x,y)=>`cx="${470+x*220/800|0}" cy="${50+y%170}"`)}<circle cx="640" cy="95" r="22" fill="#fff3c4"/><path d="M470 50 H690 V220 H470Z M580 50 V220 M470 135 H690" stroke="#8a5a2b" stroke-width="8" fill="none"/>
+      <rect x="100" y="70" width="140" height="100" fill="#fff8e6" stroke="#d9b45a" stroke-width="6"/><path d="M120 150 Q150 100 180 130 Q200 110 220 150Z" fill="#c2577a" opacity=".5"/>
+      ${glow(330,200,110,"#ffd98a",.6)}<path d="M330 120 V260 M300 120 H360 L350 90 H310Z" stroke="#9c7426" stroke-width="3" fill="#f4e3ad"/>`
+      +floor("#8a5a3a","#4a2c18")+`<path d="M60 300 V250 Q60 225 90 225 H420 Q450 225 450 250 V300Z" fill="#7a1733"/><rect x="80" y="240" width="350" height="30" rx="12" fill="#9b2246"/>`}
+  if(v==="night"){sky=["#1b1240","#4a1f5e"];
+    art=stars(60,170)+bokeh(26,40,260,"#ffcf7a")+`${Array.from({length:9},(_,i)=>`<path d="M${i*100-10} 60 Q${i*100+40} 92 ${i*100+90} 60" stroke="#f3c35a" stroke-width="2" fill="none" opacity=".7"/><ellipse cx="${i*100+40}" cy="90" rx="13" ry="16" fill="#e0533d"/><rect x="${i*100+34}" y="72" width="12" height="4" fill="#3b2414"/>`).join("")}
+      ${[0,1,2,3,4].map(i=>`<path d="M${i*170-10} 300 L${i*170+30} 190 H${i*170+150} L${i*170+180} 300Z" fill="#2c1440" stroke="#d9b45a" stroke-width="2"/><rect x="${i*170+20}" y="230" width="130" height="10" fill="#f4e3ad" opacity=".5"/>`).join("")}`+floor("#2a1a38","#120a1c")}
+  if(v==="clinic"){sky=["#f4f1ea","#dfe9e6"];
+    art=`<rect x="460" y="50" width="240" height="180" fill="#cfe7f0"/><path d="M460 50 H700 V230 H460Z M580 50 V230" stroke="#d9b45a" stroke-width="6" fill="none"/>`+rays(450,.18)+`<path d="M40 30 H420" stroke="#9c7426" stroke-width="4"/>${[0,1,2,3,4,5,6].map(i=>`<path d="M${50+i*52} 30 Q${70+i*52} 170 ${50+i*52} 300" stroke="#e8c9d2" stroke-width="22" fill="none" opacity=".75"/>`).join("")}`+floor("#e5dccb","#b9ab92")+`<rect x="470" y="250" width="260" height="40" rx="8" fill="#fff" stroke="#d9b45a" stroke-width="2"/>`}
+  if(v==="roof"){sky=["#120a33","#6a2a6e"];
+    art=stars(120,300)+`<path d="M120 40 L260 110" stroke="#fff" stroke-width="2" opacity=".7"/><path d="M520 30 L640 90" stroke="#fff" stroke-width="2" opacity=".6"/>`+glow(650,80,60,"#ffe7b0",.5)+`<circle cx="650" cy="80" r="26" fill="#fff6d8"/>`+`<rect x="0" y="300" width="800" height="100" fill="#1a0c22"/><path d="M0 270 H800 M0 300 H800" stroke="#d9b45a" stroke-width="3"/>${Array.from({length:21},(_,i)=>`<path d="M${i*40} 270 V300" stroke="#d9b45a" stroke-width="2"/>`).join("")}`}
+  if(v==="gala"){sky=["#3a0a19","#1a0408"];
+    art=`${glow(400,60,220,"#ffd98a",.35)}`+chandelier(250,40,.7)+chandelier(550,40,.7)+chandelier(400,20,1)+`<rect x="280" y="170" width="240" height="110" fill="#2a0610" stroke="#d9b45a" stroke-width="3"/><path d="M380 210 H420 V280 H380Z" fill="#5a3418" stroke="#d9b45a" stroke-width="2"/>`+rays(300,.08)+floor("#5c0f26","#1a0408")+`${Array.from({length:14},(_,i)=>`<path d="M${30+i*56} 400 V350 Q${45+i*56} 335 ${60+i*56} 350 V400" fill="#2a0610" stroke="#9c7426" stroke-width="1.5"/>`).join("")}`+curtains("#8e1c3d")}
+  if(v==="cafe"){sky=["#f3d9b8","#c98f6a"];
+    art=`<rect x="0" y="0" width="800" height="300" fill="#e9c9a0"/>${[0,1,2,3].map(i=>`<path d="M${120+i*180} 0 V70" stroke="#3b2414" stroke-width="2"/><path d="M${100+i*180} 70 H${140+i*180} L${150+i*180} 90 H${90+i*180}Z" fill="#9c7426"/>`+glow(120+i*180,110,60,"#ffd98a",.55)).join("")}
+      <rect x="560" y="110" width="200" height="140" fill="#fff4dc" stroke="#d9b45a" stroke-width="6"/>`+floor("#7a4a2a","#3b2414")+`<rect x="250" y="250" width="300" height="20" rx="4" fill="#5a3418"/>`}
+  if(v==="dorm"){sky=["#f1c9b0","#9a6a90"];
+    art=`<rect x="0" y="0" width="800" height="300" fill="#efe0c8"/><rect x="460" y="60" width="230" height="160" fill="url(#${n}dk)"/><linearGradient id="${n}dk" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f4b6a0"/><stop offset="1" stop-color="#7a5a9a"/></linearGradient><path d="M460 60 H690 V220 H460Z M575 60 V220" stroke="#8a5a2b" stroke-width="6" fill="none"/>
+      <rect x="60" y="90" width="300" height="20" fill="#8a5a2b"/><rect x="60" y="210" width="300" height="20" fill="#8a5a2b"/><rect x="60" y="90" width="12" height="210" fill="#8a5a2b"/><rect x="348" y="90" width="12" height="210" fill="#8a5a2b"/><rect x="72" y="72" width="276" height="20" rx="6" fill="#c2577a"/><rect x="72" y="192" width="276" height="20" rx="6" fill="#5b7aa0"/>`+floor("#9a7050","#5a3a24")}
+  return `<svg class="bg" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${n}sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient><radialGradient id="${n}gl"><stop offset="0" stop-color="currentColor" stop-opacity="1"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs><rect width="800" height="400" fill="url(#${n}sky)"/>${art}</svg>`;
 }
 
 /* ---------- 題目與條文 ---------- */
@@ -321,8 +378,8 @@ function renderTitle(){
   const chDone=D.chapters.filter(c=>S.ch[c.id]!=null).length;
   $("#vTitle").innerHTML=`<div class="titlestage"><svg viewBox="0 0 800 330" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   ${Array.from({length:40},(_,i)=>`<circle cx="${(i*197)%800}" cy="${(i*53)%170}" r="${i%3?1.2:2}" fill="#fff" opacity=".7"/>`).join("")}
-  <g transform="translate(520 40)" fill="none" stroke="#f1e7c4" stroke-width="7" stroke-linecap="round"><path d="M120 10 V230 M60 230 H180 M30 50 H210"/><path d="M30 50 L0 130 H60Z M210 50 L180 130 H240Z" fill="rgba(241,231,196,.15)"/></g>
-  <path d="M0 290 L800 250 V330 H0Z" fill="#120d26"/></svg>
+  <g transform="translate(520 40)" fill="none" stroke="#e8c873" stroke-width="7" stroke-linecap="round"><path d="M120 10 V230 M60 230 H180 M30 50 H210"/><path d="M30 50 L0 130 H60Z M210 50 L180 130 H240Z" fill="rgba(241,231,196,.15)"/></g>
+  <path d="M0 290 L800 250 V330 H0Z" fill="#2a0610"/></svg>
   <div class="tx"><h1>法庭冒險</h1><p>從填下「法律系」志願的高三生，一路走到穿上藍色法袍的法官。12 章主線、${D.arcs.length} 部特別篇、${D.eps.length+(D.eps2||[]).length+(D.eps3||[]).length+(D.eps4||[]).length} 集小劇場、${D.qs.length.toLocaleString()} 題民法、刑法、消保、著作權、財經勞動法規題庫，每題都附條號與官方條文。</p></div></div>
   <div class="menu"><button class="mi big" id="mStory"><h3>${chDone?"繼續故事":"開始故事"}</h3><span>已完成 ${chDone} / ${D.chapters.length} 章・跟著周律師走過你的法律人生</span></button>
   ${D.arcs.map((A,ai)=>`<button class="mi big sp" data-a="${ai}" style="background:${A.color};border-color:${A.color}"><h3>特別篇：${esc(A.title)}</h3><span>${["私生子 vs 正妻的律師・認領、剩餘財產、歸扣、特留分","臥底警察、黑醫與詐騙集團・組織犯罪、洗錢、偽證、再審","假帳、逃稅與駭客・個資法、稅法、公司法、證交法、勞基法、走私","藍時澄、陸承與蘇律師的大學往事・審判公開、告訴乃論、法庭秩序、獎學金、時效、拍賣與古物","家教學生的少年事件・少年法院、輔佐人、不公開審理、保護處分、塗銷、警察盤查"][ai]||""}・${A.eps.length} 集</span></button>`).join("")}
@@ -334,6 +391,7 @@ function renderTitle(){
   <button class="mi" id="mCards"><h3>法條卡冊</h3><span>${Object.values(D.arts).filter(a=>a.topic).length} 條核心條文與口訣</span></button></div>
   <div class="stats"><div class="stat"><b>${done}</b><small>已作答</small></div><div class="stat"><b>${done?Math.round(right/done*100):0}%</b><small>正確率</small></div><div class="stat"><b>${esc(rank())}</b><small>目前稱號</small></div></div>
   <p class="muted">條文版本：民法 ${fmt(D.meta.civilDate)}、刑法 ${fmt(D.meta.crimDate)} 最新異動，取自全國法規資料庫。法學理解為入門用的白話整理，正式判斷請以條文、判決與專業意見為準。進度只存在這台裝置的瀏覽器裡。</p>`;
+  {const af=Object.entries(S.aff||{}).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);if(af.length)$("#vTitle").insertAdjacentHTML("beforeend",`<div class="panel affp"><h3>心動指數</h3><p>${af.map(([n,v])=>`<span>${esc(n)} <b>${"♥".repeat(Math.min(v,5))}</b>${v>5?" ×"+v:""}</span>`).join("")}</p><p class="muted">在劇情裡的對話選擇，會讓角色對你更親近。</p></div>`)}
   $("#mStory").onclick=renderMap;$("#mWho").onclick=()=>pickGender(renderTitle);if(!S.gender)pickGender(renderTitle);$("#mPrac").onclick=renderPractice;
   $("#mWrong").onclick=()=>startQuiz(reviewList(Object.keys(S.srs),20),"錯題複習");
   $("#mEps").onclick=()=>renderEps(0);document.querySelectorAll(".mi.sp").forEach(b=>b.onclick=()=>renderSp(+b.dataset.a));
@@ -364,14 +422,15 @@ function renderMap(){
 /* ---------- 劇情播放（故事章節與小劇場共用） ---------- */
 let typer=null;
 function play(c,kind,place,onFinish,mode="all"){
-  const steps=mode==="quiz"?[]:[...c.intro.map(([w,t])=>({t:"line",w,s:t}))];
+  const mk=(w,t,e)=>w==="選擇"?{t:"choice",c:JSON.parse(t),end:e}:{t:"line",w,s:t,end:e};
+  const steps=mode==="quiz"?[]:[...c.intro.map(([w,t])=>mk(w,t))];
   c.qs.forEach((id,k)=>{const q=QI[id];if(q.say)steps.push({t:"line",w:q.who,s:q.say,k});if(mode!=="story")steps.push({t:"q",q,k})});
-  if(mode!=="quiz")(c.outro||[]).forEach(([w,t])=>steps.push({t:"line",w,s:t,end:1}));
+  if(mode!=="quiz")(c.outro||[]).forEach(([w,t])=>steps.push(mk(w,t,1)));
   const nLines=steps.length;
   let i=0,right=0,far=0;const picked={};
   const qSteps=steps.map((s,j)=>s.t==="q"?j:-1).filter(j=>j>=0);
   const root=$("#vScene");
-  root.innerHTML=`<div class="stage">${bg(kind,c.id)}<span class="place">${esc(place)}</span><span class="prog" id="sProg"></span><div class="actor" id="sActor"></div></div><div class="dlg" id="sDlg"><span class="name" id="sName"></span><p class="say" id="sSay"></p><span class="tap" id="sTap">點一下繼續</span></div><div id="sQ"></div>`;
+  root.innerHTML=`<div class="stage">${bg(kind,c.id,place)}<span class="place">${esc(place)}</span><span class="prog" id="sProg"></span><div class="actor" id="sActor"></div></div><div class="dlg" id="sDlg"><span class="name" id="sName"></span><p class="say" id="sSay"></p><span class="tap" id="sTap">點一下繼續</span></div><div id="sQ"></div>`;
   show("vScene");
   const dlg=$("#sDlg");let lastWho=null,lastName=null;
   function prog(s){$("#sProg").textContent=mode==="story"?`劇情 ${i+1} / ${nLines}`:s.end?"尾聲":s.k==null?"序幕":`第 ${s.k+1} / ${c.qs.length} 題・答對 ${right}`}
@@ -386,6 +445,7 @@ function play(c,kind,place,onFinish,mode="all"){
     if(i>=steps.length)return onFinish(right);
     const s=steps[i];$("#sQ").innerHTML="";
     if(s.t==="line")return line(s);
+    if(s.t==="choice")return choice(s);
     const rev=picked[s.k]!=null;
     if(rev&&s.q.say)line({w:s.q.who,s:s.q.say,k:s.k});
     else if(!s.q.say)line({w:lastName&&lastName!=="案件卷宗"&&lastName!=="家族會議"?lastName:"旁白",s:["來，這題你會嗎？","想清楚再選喔。","下一題，專心。","這題很常考。","答錯要洗碗喔。"][s.k%5],k:s.k});
@@ -399,7 +459,19 @@ function play(c,kind,place,onFinish,mode="all"){
   function type(t){t=gx(t);clearInterval(typer);const el=$("#sSay");let n=0;el.textContent="";el.dataset.full=t;
     const red=matchMedia("(prefers-reduced-motion:reduce)").matches;if(red){el.textContent=t;return}
     typer=setInterval(()=>{n+=2;el.textContent=t.slice(0,n);if(n>=t.length)clearInterval(typer)},28)}
-  function adv(){const el=$("#sSay");if(el.textContent.length<(el.dataset.full||"").length){clearInterval(typer);el.textContent=el.dataset.full;return}i++;step()}
+  function choice(s){
+    if(s.sel!=null){const L=s.lines[s.sub];return line({w:L[0],s:L[1],end:s.end})}
+    line({w:"旁白",s:s.c.p,end:s.end});$("#sTap").classList.add("hide");dlg.onclick=null;
+    const box=document.createElement("div");box.className="choices";box.setAttribute("role","group");box.setAttribute("aria-label","你要怎麼回應");
+    box.innerHTML=s.c.o.map((o,j)=>`<button class="choice" data-j="${j}"><span>${esc(gx(o.t))}</span></button>`).join("");
+    $("#sQ").appendChild(box);
+    box.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{const o=s.c.o[+b.dataset.j];s.sel=+b.dataset.j;s.sub=0;s.lines=[["藍時懷",o.t],...o.r];
+      S.aff=S.aff||{};const got=Object.entries(o.a||{});got.forEach(([n,v])=>S.aff[n]=(S.aff[n]||0)+v);save();
+      if(got.length){const t=document.createElement("div");t.className="afft";t.textContent=got.map(([n,v])=>`♥ ${n} +${v}`).join("　");$(".stage").appendChild(t);setTimeout(()=>t.remove(),2200)}
+      $("#sQ").innerHTML="";step()});
+    box.querySelector(".choice").focus({preventScroll:true});
+  }
+  function adv(){const el=$("#sSay");if(el.textContent.length<(el.dataset.full||"").length){clearInterval(typer);el.textContent=el.dataset.full;return}const cs=steps[i];if(cs&&cs.t==="choice"&&cs.sel!=null&&cs.sub<cs.lines.length-1){cs.sub++;return step()}i++;step()}
   document.onkeydown=e=>{if(!$("#vScene").classList.contains("hide")&&dlg.onclick&&(e.key===" "||e.key==="Enter")&&e.target===document.body){e.preventDefault();adv()}};
   step();
 }
@@ -458,7 +530,7 @@ function playSp(ai,i,mode){
   },"quiz");
 }
 function readSp(ai){
-  const A=D.arcs[ai],L=(w,t)=>`<p style="margin:6px 0"><b>${esc(w)}</b>${w==="旁白"?"　":"："}${esc(gx(t))}</p>`;
+  const A=D.arcs[ai],L=(w,t)=>w==="選擇"?"":`<p style="margin:6px 0"><b>${esc(w)}</b>${w==="旁白"?"　":"："}${esc(gx(t))}</p>`;
   $("#vMap").innerHTML=`<div class="panel"><h2>完整劇本：${esc(A.title)}</h2><p class="muted" style="margin:0">全 ${A.eps.length} 集，可以一路讀下去；讀完任一集，按下面的按鈕就能直接答那一集的題目。</p><div class="row" style="margin-top:10px"><button class="btn alt" id="rdBack">回特別篇列表</button></div></div>`+
   A.eps.map((e,i)=>`<div class="panel"><p class="muted" style="margin:0">第 ${i+1} 集・${esc(e.place)}</p><h3 style="margin:4px 0 8px">${esc(e.title)}</h3>${e.intro.map(([w,t])=>L(w,t)).join("")}${e.qs.map(id=>QI[id]).filter(q=>q.say).map(q=>L(q.who,q.say)).join("")}${(e.outro||[]).map(([w,t])=>L(w,t)).join("")}<div class="row" style="margin-top:10px"><button class="btn" data-q="${i}">答這一集的 ${e.qs.length} 題</button><button class="btn alt" data-s="${i}">用播放模式看</button></div></div>`).join("");
   $("#rdBack").onclick=()=>renderSp(ai);
@@ -569,7 +641,7 @@ function renderCards(){
 const KINDS=[["school","校園／教室"],["home","室內／住家"],["night","夜晚／街頭"],["court","法院"],["office","辦公室／城市"]];
 function speakers(){
   const set=new Set(Object.keys(DEF_P));
-  const add=l=>(l||[]).forEach(([w])=>set.add(w));
+  const add=l=>(l||[]).forEach(([w])=>{if(w!=="選擇")set.add(w)});
   D.chapters.forEach(c=>add(c.intro));
   [...(D.eps||[]),...(D.eps2||[]),...(D.eps3||[]),...(D.eps4||[]),...(D.arcs||[]).flatMap(a=>a.eps)].forEach(e=>{add(e.intro);add(e.outro)});
   D.qs.forEach(q=>{if(q.who)set.add(q.who)});
@@ -674,83 +746,121 @@ function startLoad(){
 startLoad();
 }
 </script>
-<style id="noir">
-/* 黑色懸疑：深色卷宗、琥珀證物燈、血紅標籤 */
-:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#0a0b0e;--ink:#e9e5dc;--soft:#8d909a;--line:#2a2d35;--card:#121419;--tint:#191c22;--blue:#d6a54a;--blue2:#2a2112;--purple:#c9514c;--pur2:#2c1515;--red:#e5484d;--red2:#36121a;--stage:#050608;--amber:#d6a54a;--blood:#a8322d}
-body{background:radial-gradient(ellipse at 50% -10%,#1a1c22 0%,#0a0b0e 55%) fixed;letter-spacing:.01em}
-::selection{background:#d6a54a55}
-h1,h2,h3{letter-spacing:.04em}
-.top{background:rgba(5,6,8,.92);backdrop-filter:blur(6px);border-bottom:1px solid #2a2d35}
-.top .logo{letter-spacing:.18em}
-.top .logo{white-space:nowrap}@media(max-width:600px){.top .logo::before{display:none}}
-.top .logo::before{content:"CASE FILE · ";font:600 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:var(--amber);vertical-align:middle}
-.chip{background:transparent;border:1px solid #3a3e48;color:#cfcac0;border-radius:3px;font-size:12px;letter-spacing:.08em}
-.btn{border-radius:4px;background:var(--amber);color:#14100a;letter-spacing:.08em;box-shadow:0 0 0 1px #00000040,0 6px 18px -8px #d6a54a80}
-.btn:hover{filter:brightness(1.08)}
-.btn.alt{background:transparent;border:1px solid var(--amber);color:var(--amber);box-shadow:none}
-.titlestage{border-radius:6px;background:linear-gradient(160deg,#0b0c10 0%,#17121a 55%,#2a0f12 100%);border:1px solid #2a2d35;box-shadow:inset 0 0 120px #000}
-.titlestage::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#ffffff05 0 1px,transparent 1px 3px);pointer-events:none}
-.titlestage h1{letter-spacing:.12em;text-shadow:0 2px 24px #a8322d66}
-.titlestage p{color:#bdb6aa}
-.mi{border-radius:6px;border:1px solid var(--line);background:linear-gradient(180deg,#14161b,#101216);position:relative}
-.mi::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;background:var(--line);border-radius:2px;transition:background .15s}
-.mi:hover{border-color:#4a4434;transform:translateY(-1px)}.mi:hover::before{background:var(--amber)}
-.mi h3{font-size:18px}
-.mi.big{background:linear-gradient(135deg,#1f1a10,#120f09);border-color:#5a4520;color:var(--ink)}
-.mi.big h3{color:var(--amber)}.mi.big span{color:#bfb39a}
-.mi.big.sp{filter:saturate(.55) brightness(.75);border-width:1px}
-.stat{background:#121419;border:1px solid var(--line);border-radius:4px}
-.stat b{color:var(--amber)}
-.part{color:var(--purple);letter-spacing:.1em}
-.node{border-radius:6px;border:1px solid var(--line)}
-.node .no{border-radius:4px;background:#1f1a10;color:var(--amber);border:1px solid #5a4520}
-.node.crim .no{background:#2c1515;color:#f0a09b;border-color:#6b2522}
-.stage{border-radius:6px 6px 0 0;box-shadow:inset 0 0 90px #000c}
-.stage::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 45%,#000a 100%),repeating-linear-gradient(0deg,#ffffff06 0 1px,transparent 1px 3px);pointer-events:none}
-.stage svg.bg{filter:saturate(.4) brightness(.78) contrast(1.12)}.titlestage svg{filter:saturate(.5)}
-.stage .place,.stage .prog{background:#000000b3;border:1px solid #ffffff22;border-radius:3px;font:500 12px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.08em;z-index:2}
-.dlg{background:#0f1115;border:1px solid var(--line);border-top:2px solid var(--blood);border-radius:0 0 6px 6px}
-.name{background:var(--blood);border-radius:2px;letter-spacing:.1em;top:-14px}
-.name.nar{background:#2a2d35;color:#c9c3b6}
-.say{color:#ece7dc}
-.qtag span{background:transparent;border:1px solid var(--line);border-radius:2px;font-family:ui-monospace,Menlo,monospace;letter-spacing:.04em}
-.qq{color:#f2eee6}
-.opt{background:#0f1115;border:1px solid var(--line);border-radius:4px}
-.opt b{color:var(--amber)}
-.opt:not(:disabled):hover{border-color:var(--amber);background:#15130e}
-.opt.ok{border-color:var(--amber);background:#2a2112}
-.opt.bad{border-color:var(--red);background:#36121a}
-.fb{border:1px dashed #3a3e48;border-radius:6px;background:#0e1013}
-.stamp{border-width:2px;border-radius:3px;letter-spacing:.1em}
-.stamp.ok{color:var(--amber)}.stamp.bad{color:var(--red)}
-.casebox{background:#17130b;border:1px solid #4d3b1c;border-left:3px solid var(--amber);border-radius:4px;color:#e6dcc5}
-.casebox .ch{color:var(--amber);font-family:ui-monospace,Menlo,monospace}
-.casebox a{color:#f0c674}
-.casebox.hint{background:#121519;border-color:#2f3540;border-left-color:#5b6270;color:#c9ccd3}
-.casebox.hint .ch{color:#8d95a5}
-.qnav button{background:#121419;border:1px solid var(--line);color:#d8d3c8;border-radius:3px}
-.qnav span{color:var(--amber);font-family:ui-monospace,Menlo,monospace;letter-spacing:.08em}
-.art{background:#121419;border:1px solid var(--line);border-radius:4px}
-.art h4{color:var(--amber)}
-.art .law{border-left-color:var(--blood)}
-.art .memo{color:#f0a09b}
-.links a{background:transparent;border-radius:3px;color:var(--amber)}
-.fav{border-radius:3px}
-.fav.on{color:var(--amber);border-color:var(--amber)}
-.panel{border:1px solid var(--line);border-radius:6px;background:#111317}
-select,input[type=search]{border:1px solid var(--line);border-radius:4px;background:#0c0d10}
-.seg button{border:1px solid var(--line);border-radius:3px;background:#0f1115}
-.seg button.on{border-color:var(--amber);background:#2a2112;color:var(--amber)}
-.bar{border-radius:2px}.bar i{background:var(--amber)}
-.qcard{border:1px solid var(--line);border-radius:6px}
-.qhead{background:#050608;border-bottom:1px solid var(--blood);font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em}
-.report .big{color:var(--amber)}
-.report .title{background:#2c1515;color:#f0a09b;border-radius:3px}
-.cardart{border:1px solid var(--line);border-radius:4px}
-.cardart h3{color:var(--amber)}
-.abtn label,.abtn button{border:1px solid var(--amber);color:var(--amber);border-radius:3px}
-details.grp{border:1px solid var(--line);border-radius:4px}
-.note2{border:1px solid var(--line);border-radius:4px}
+<style id="romance">
+/* 華麗歐風・金邊：酒紅絲絨、香檳金框線、象牙羊皮紙卡片，像乙女遊戲的介面 */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light;
+  --bg:#fffaf1;--ink:#3b1421;--soft:#7d5b62;--line:#e6d1a2;--card:#fdf6e8;--tint:#f6e9cf;
+  --blue:#8e1c3d;--blue2:#f8e1e7;--purple:#a3355d;--pur2:#f6dfe8;--red:#b3261e;--red2:#fbe2de;
+  --stage:#3a0a19;--amber:#a8801f;--blood:#8e1c3d;
+  --wine:#5c0f26;--wine-d:#2a0610;--gold:#d9b45a;--gold-l:#f4e3ad;--gold-d:#9c7426;--ivory:#fdf6e8}
+body{background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23d9b45a' stroke-opacity='.13' stroke-width='1.2'%3E%3Cpath d='M60 8c10 16 10 28 0 40-10-12-10-24 0-40zM60 112c10-16 10-28 0-40-10 12-10 24 0 40zM8 60c16-10 28-10 40 0-12 10-24 10-40 0zM112 60c-16-10-28-10-40 0 12 10 24 10 40 0z'/%3E%3Ccircle cx='60' cy='60' r='6'/%3E%3Cpath d='M0 0l20 20M120 0l-20 20M0 120l20-20M120 120l-20-20'/%3E%3C/g%3E%3C/svg%3E"),
+  radial-gradient(ellipse at 50% 0%,#7a1733 0%,#4a0b1e 45%,#22050d 100%) fixed;
+  color:var(--ink);font-family:"Noto Sans TC",system-ui,sans-serif;letter-spacing:.02em}
+::selection{background:#d9b45a66}
+h1,h2,h3{font-family:"Noto Serif TC",serif;letter-spacing:.06em}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* 上方列 */
+.top{background:linear-gradient(180deg,#3a0a19ee,#250610ee);backdrop-filter:blur(6px);border-bottom:2px solid var(--gold);box-shadow:0 1px 0 #f4e3ad55,0 6px 18px -8px #000}
+.top .logo{color:var(--gold-l);letter-spacing:.2em;white-space:nowrap;text-shadow:0 1px 0 #000}
+.top .logo::before{content:"❦ ";color:var(--gold);font-size:15px}
+.chip{background:#ffffff10;border:1px solid #d9b45a88;color:var(--gold-l);border-radius:99px;font-size:12px;letter-spacing:.06em}
+/* 主要版面：羊皮紙書頁 */
+main{background:linear-gradient(180deg,#fdf7ea,#f8ecd2);border:1px solid var(--gold-d);outline:3px double var(--gold);outline-offset:-10px;border-radius:14px;margin:18px auto 40px;padding:26px max(4vw,18px) 60px;box-shadow:0 20px 50px -20px #000,inset 0 0 60px #e9d3a355;position:relative}
+main::before,main::after{content:"❧";position:absolute;top:14px;font-size:22px;color:var(--gold-d);opacity:.7}
+main::before{left:22px;transform:scaleX(-1)}main::after{right:22px}
+@media(max-width:600px){main{margin:10px 6px 30px;outline-offset:-6px;padding-top:30px}}
+/* 按鈕 */
+.btn{border-radius:10px;background:linear-gradient(180deg,#9b2246,#6a1029);color:var(--gold-l);border:1px solid var(--gold);box-shadow:inset 0 1px 0 #ffffff33,0 6px 14px -8px #5c0f26;letter-spacing:.1em}
+.btn:hover{filter:brightness(1.1)}
+.btn.alt{background:var(--ivory);color:var(--wine);border:1px solid var(--gold-d);box-shadow:none}
+/* 標題畫面 */
+.titlestage{border-radius:14px;background:radial-gradient(ellipse at 70% 20%,#a8325a 0%,#5c0f26 45%,#2a0610 100%);border:2px solid var(--gold);outline:1px solid var(--gold-d);outline-offset:-8px;box-shadow:0 14px 30px -14px #000}
+.titlestage::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 30%,#f4e3ad33 0 2px,transparent 3px),radial-gradient(circle at 80% 60%,#f4e3ad22 0 2px,transparent 3px);background-size:90px 90px,130px 130px;pointer-events:none}
+.titlestage h1{background:linear-gradient(180deg,#fff6d6,#e2bd62 55%,#a87a22);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.16em;filter:drop-shadow(0 2px 6px #00000088)}
+.titlestage p{color:#f6dfe8}
+.titlestage .tx::before{content:"— 正義與心動的協奏曲 —";display:block;font:500 12px/1.4 "Noto Serif TC",serif;letter-spacing:.18em;color:var(--gold-l);margin-bottom:8px}
+/* 選單與卡片 */
+.mi{border-radius:12px;border:1px solid var(--line);background:linear-gradient(180deg,#fffaf1,#f7ead0);position:relative;box-shadow:0 4px 12px -8px #5c0f26}
+.mi::after{content:"";position:absolute;inset:4px;border:1px solid #d9b45a55;border-radius:9px;pointer-events:none}
+.mi:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 10px 20px -10px #5c0f26}
+.mi h3{color:var(--wine)}
+.mi.big{background:linear-gradient(135deg,#7a1733,#3a0a19);border-color:var(--gold);color:var(--gold-l)}
+.mi.big h3{color:var(--gold-l)}.mi.big span{color:#f3d6df}
+.mi.big::after{border-color:#d9b45a88}
+.stat{background:var(--ivory);border:1px solid var(--line);border-radius:12px}
+.stat b{color:var(--wine)}
+.part{color:var(--wine);letter-spacing:.12em;display:flex;align-items:center;gap:10px}
+.part::before,.part::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold-d),transparent)}
+.node{border-radius:12px;border:1px solid var(--line);background:linear-gradient(180deg,#fffaf1,#f8edd6)}
+.node:not(:disabled):hover{border-color:var(--gold-d)}
+.node .no{background:radial-gradient(circle at 35% 30%,#b8355b,#5c0f26);color:var(--gold-l);border:2px solid var(--gold)}
+.node.crim .no{background:radial-gradient(circle at 35% 30%,#7d4aa0,#3c1a55)}
+.stars{color:var(--gold-d)}
+/* 劇情舞台：16:9、對話框疊在畫面下方 */
+.stage{border-radius:12px;height:auto;aspect-ratio:16/9;max-height:440px;border:2px solid var(--gold);box-shadow:0 0 0 1px var(--gold-d),0 18px 40px -18px #000}
+.stage::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 55%,#2a061055 100%);pointer-events:none}
+.stage .place,.stage .prog{background:linear-gradient(180deg,#5c0f26e6,#2a0610e6);border:1px solid var(--gold);color:var(--gold-l);border-radius:4px;font:500 12px/1.6 "Noto Serif TC",serif;letter-spacing:.1em;z-index:2;padding:3px 14px}
+.stage .place::before{content:"✦ ";color:var(--gold)}
+.actor{width:min(42%,240px);filter:drop-shadow(0 6px 14px #00000066);top:9%;bottom:auto}
+.dlg{position:relative;z-index:3;margin:-118px 10px 0;min-height:118px;border-radius:14px;
+  background:linear-gradient(180deg,#3a0a19d9,#1f050ce6);border:1px solid var(--gold);outline:1px solid #d9b45a66;outline-offset:-6px;
+  box-shadow:0 10px 30px -10px #000;padding:20px 22px 30px;backdrop-filter:blur(3px)}
+.dlg::before,.dlg::after{content:"❦";position:absolute;bottom:8px;color:var(--gold);font-size:14px;opacity:.8}
+.dlg::before{left:12px;transform:scaleX(-1)}.dlg::after{right:34px;content:""}
+.name{top:-17px;left:22px;background:linear-gradient(180deg,#b8355b,#6a1029);color:var(--gold-l);border:1px solid var(--gold);border-radius:6px;padding:3px 18px;letter-spacing:.14em;font-family:"Noto Serif TC",serif;box-shadow:0 4px 10px -4px #000}
+.name.nar{background:linear-gradient(180deg,#4a3b52,#2a2030);color:#e9dcc0}
+.say{color:#fdf3e1;font-size:17px;line-height:1.8;text-shadow:0 1px 2px #000}
+.tap{color:var(--gold-l);right:16px}
+.tap::after{content:" ▼";color:var(--gold)}
+@media(max-width:520px){.dlg{margin:-96px 6px 0;padding:18px 16px 28px}.say{font-size:16px}}
+/* 答題 */
+.qbox{margin-top:18px}
+.qtag span{background:var(--ivory);border:1px solid var(--line);border-radius:99px;color:var(--soft)}
+.qq{color:var(--wine)}
+.opt{background:linear-gradient(180deg,#fffaf1,#f8edd6);border:1px solid var(--line);border-radius:12px;position:relative}
+.opt b{width:28px;height:28px;flex:none;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b8355b,#5c0f26);color:var(--gold-l);border:1px solid var(--gold);font-size:14px}
+.opt:not(:disabled):hover{border-color:var(--gold-d);box-shadow:0 6px 14px -8px #5c0f26;transform:translateX(2px)}
+.opt.ok{border-color:#3f7d4f;background:#e7f3e6}.opt.ok b{background:#3f7d4f}
+.opt.bad{border-color:var(--red);background:var(--red2)}.opt.bad b{background:var(--red)}
+.fb{border:1px solid var(--line);border-radius:12px;background:var(--ivory);box-shadow:inset 0 0 30px #e9d3a344}
+.stamp{border-width:2px;border-radius:6px;letter-spacing:.12em;font-family:"Noto Serif TC",serif}
+.stamp.ok{color:#3f7d4f}.stamp.bad{color:var(--red)}
+.casebox{background:linear-gradient(180deg,#fffaf0,#f7ecd4);border:1px solid var(--gold-d);border-left:4px solid var(--gold);border-radius:10px;color:#3b2a14}
+.casebox .ch{color:var(--gold-d);letter-spacing:.12em}
+.casebox a{color:var(--wine)}
+.casebox.hint{background:#fbf5ea;border-color:var(--line);border-left-color:#c9b28a;color:#5b4a3a}
+.casebox.hint .ch{color:#8a7458}
+.qnav button{background:var(--ivory);border:1px solid var(--line);color:var(--wine);border-radius:99px}
+.qnav span{color:var(--gold-d);letter-spacing:.08em}
+.art{background:var(--ivory);border:1px solid var(--line);border-radius:12px}
+.art h4{color:var(--wine)}
+.art .law{border-left-color:var(--gold)}
+.art .memo{color:var(--purple)}
+.links a{background:var(--ivory);border:1px solid var(--line);border-radius:99px;color:var(--wine)}
+.fav{border-radius:99px}.fav.on{color:var(--gold-d);border-color:var(--gold)}
+/* 刷題、錯題本、面板 */
+.panel{border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,#fffaf1,#f8edd6);box-shadow:0 6px 18px -12px #5c0f26}
+.panel h2{color:var(--wine)}
+select,input[type=search],input[type=text],input[type=password]{border:1px solid var(--line);border-radius:10px;background:#fffdf8}
+.seg button{border:1px solid var(--line);border-radius:99px;background:#fffdf8}
+.seg button.on{border-color:var(--gold-d);background:linear-gradient(180deg,#9b2246,#6a1029);color:var(--gold-l)}
+.bar{border-radius:99px;background:#ecdcbc}.bar i{background:linear-gradient(90deg,#d9b45a,#8e1c3d)}
+.qcard{border:1px solid var(--gold-d);border-radius:14px;background:var(--ivory)}
+.qhead{background:linear-gradient(90deg,#5c0f26,#3a0a19);color:var(--gold-l);border-bottom:2px solid var(--gold);font-family:"Noto Serif TC",serif;letter-spacing:.08em}
+.who2 b{color:var(--wine)}
+.who2 svg,.who2 img{border:2px solid var(--gold);background:var(--tint)}
+.report .big{color:var(--wine)}
+.report .title{background:linear-gradient(180deg,#9b2246,#6a1029);color:var(--gold-l);border-radius:99px}
+.cardart{border:1px solid var(--line);border-radius:12px}
+.cardart h3{color:var(--wine)}
+.abtn label,.abtn button{border:1px solid var(--gold-d);color:var(--wine);border-radius:99px}
+details.grp{border:1px solid var(--line);border-radius:10px;background:#fffaf1}
+.note2{border:1px solid var(--line);border-radius:10px}
+.gpick{background:rgba(42,6,16,.8)}
+.gpick .panel{border:2px solid var(--gold)}
+.loading{color:var(--soft)}.loading b{color:var(--wine)}
+.muted{color:var(--soft)}
 </style>
 </body>
 </html>
