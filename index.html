@@ -24,7 +24,7 @@ button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .gpick{position:fixed;inset:0;z-index:50;background:rgba(5,4,10,.72);display:flex;align-items:center;justify-content:center;padding:16px}.gpick .panel{max-width:440px;width:100%}.gpick .row{display:flex;gap:12px;flex-wrap:wrap}.gpick .row .btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:140px}.gpick .gp{display:block;width:110px;height:138px;overflow:hidden}.gpick .gp img,.gpick .gp svg{width:100%;height:100%;object-fit:contain}
 .choices{display:grid;gap:12px;margin:18px auto 0;max-width:620px}.choice{display:block;width:100%;text-align:center;padding:14px 20px;min-height:52px;border-radius:999px;border:1px solid #d9b45a;background:linear-gradient(180deg,#7a1733f2,#3a0a19f2);color:#f4e3ad;font-family:"Noto Serif TC",serif;font-size:16px;letter-spacing:.06em;box-shadow:0 0 0 3px #d9b45a22,0 8px 18px -10px #000;transition:transform .15s,filter .15s}.choice:hover,.choice:focus-visible{transform:scale(1.02);filter:brightness(1.15)}.choice span::before{content:"✦ ";color:#d9b45a}.afft{position:absolute;top:46px;left:50%;transform:translateX(-50%);z-index:4;background:linear-gradient(180deg,#b8355bee,#6a1029ee);color:#fff3d0;border:1px solid #d9b45a;border-radius:99px;padding:5px 16px;font-size:14px;letter-spacing:.08em;white-space:nowrap;animation:afft 2.2s ease-out forwards;pointer-events:none}@keyframes afft{0%{opacity:0;transform:translate(-50%,8px)}15%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-10px)}}.affp{margin-top:14px}.affp h3{color:#5c0f26}.affp p span{display:inline-block;margin:4px 14px 4px 0}.affp b{color:#c2577a;letter-spacing:2px}
-</style>
+.backbtn{font:600 14px/1 "Noto Serif TC",serif;color:var(--gold-l,#f4e3ad);background:transparent;border:1px solid var(--gold,#d9b45a);border-radius:99px;padding:7px 12px;margin-right:8px;cursor:pointer;white-space:nowrap}.backbtn:hover{background:#ffffff14}</style>
 </head>
 <body>
 <style>
@@ -38,7 +38,7 @@ main{max-width:780px;margin:0 auto;padding:18px max(4vw,12px) 70px}
 .muted{color:var(--soft);font-size:14px}
 </style>
 <header class="top">
-  <button class="logo" id="goTitle">法庭冒險</button>
+  <button class="backbtn hide" id="goBack" aria-label="回上一頁">‹ 返回</button><button class="logo" id="goTitle">法庭冒險</button>
   <span class="chip" id="rankChip">見習生</span>
   <span class="chip" id="scoreChip">正義值 0</span>
 </header>
@@ -190,7 +190,20 @@ details.grp summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const VIEWS=["vLoad","vTitle","vMap","vScene","vPractice","vQuiz","vReport","vCards","vAdmin"];
-function show(id){VIEWS.forEach(v=>$("#"+v).classList.toggle("hide",v!==id));window.scrollTo(0,0)}
+let NAV=[],NAV_SKIP=false,MAPR=null;
+function show(id){VIEWS.forEach(v=>$("#"+v).classList.toggle("hide",v!==id));window.scrollTo(0,0);
+  if(!NAV_SKIP&&NAV[NAV.length-1]!==id)NAV.push(id);NAV_SKIP=false;
+  const b=document.getElementById("goBack");if(b)b.classList.toggle("hide",id==="vTitle"||id==="vLoad")}
+function goBack(){
+  NAV.pop();
+  while(NAV.length&&["vScene","vQuiz","vLoad","vReport"].includes(NAV[NAV.length-1]))NAV.pop();
+  const p=NAV.pop();
+  if(p==="vMap"&&MAPR)return MAPR();
+  if(p==="vPractice")return renderPractice();
+  if(p==="vCards")return renderCards();
+  if(p==="vAdmin"&&typeof renderAdmin==="function")return renderAdmin();
+  return renderTitle();
+}
 let D=null,QI={};
 let S={ans:{},fav:{},ch:{},unlockAll:false};
 try{const r=localStorage.getItem("lawquest2");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -209,7 +222,7 @@ function hue(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h}
 const CAT=`<svg viewBox="0 0 200 230" aria-hidden="true"><path d="M40 230 Q44 150 100 146 Q156 150 160 230Z" fill="#f0a24a"/><path d="M60 70 L70 20 L96 56 Z M140 70 L130 20 L104 56Z" fill="#e88f33"/><ellipse cx="100" cy="98" rx="52" ry="48" fill="#f0a24a"/><path d="M70 84 h18 M112 84 h18" stroke="#7a3d10" stroke-width="5" stroke-linecap="round"/><circle cx="80" cy="100" r="7" fill="#2a2235"/><circle cx="120" cy="100" r="7" fill="#2a2235"/><path d="M94 116 L100 122 L106 116Z" fill="#c44"/><path d="M60 118 H30 M60 126 H34 M140 118 H170 M140 126 H166" stroke="#7a3d10" stroke-width="3"/><path d="M150 210 Q195 190 180 150" stroke="#e88f33" stroke-width="14" fill="none" stroke-linecap="round"/></svg>`;
 const DOC=`<svg viewBox="0 0 200 230" aria-hidden="true"><rect x="45" y="30" width="110" height="150" rx="8" fill="#f4efe1" stroke="#b9ab84" stroke-width="4"/><path d="M65 65 H135 M65 90 H135 M65 115 H120 M65 140 H110" stroke="#9a8c66" stroke-width="6" stroke-linecap="round"/><circle cx="135" cy="160" r="22" fill="none" stroke="#cf2f2a" stroke-width="5"/><path d="M125 160 h20" stroke="#cf2f2a" stroke-width="5"/></svg>`;
 /* ---------- 角色與場景圖片 ---------- */
-const DEF_P={"陸律師":"img/lu.png","沈牧":"img/shenmu.png","顧以恆":"img/gu.png","藍時澄":"img/lan_shicheng.png","藍時懷":"img/lan_shihuai.png","顧以晴":"img/gu_yiqing.png","顧以寧":"img/gu_yining.png","顧以安":"img/gu_yian.png","以安（十歲）":"img/gu_yian_child.png"};
+const DEF_P={"陸律師":"img/lu.png","沈牧":"img/shenmu.png","顧以恆":"img/gu.png","藍時澄":"img/lan_shicheng.png","藍時懷":"img/lan_shihuai.png","顧以晴":"img/gu_yiqing.png","顧以寧":"img/gu_yining.png","顧以安":"img/gu_yian.png","以安（十歲）":"img/gu_yian_child.png","藍時懷（男）":"img/lsh_m_black_g0_n.png","周律師":"img/zhou_formal.png","周景行":"img/zhou_formal.png"};
 let MEDIA={portraits:{},scenes:{}},LOCAL={p:{},s:{}},MDB=null,MAS=null,CANEDIT=false;
 try{const r=localStorage.getItem("lawquest_media_local");if(r)LOCAL=Object.assign(LOCAL,JSON.parse(r))}catch(e){}
 const saveLocal=()=>{try{localStorage.setItem("lawquest_media_local",JSON.stringify(LOCAL));return true}catch(e){return false}};
@@ -227,13 +240,43 @@ function qctx(id){
   return QCTX[id]||{};
 }
 function lscSrc(casual){
-  const t=PCTX.text||"",robe=!casual&&!LSC_CASUAL_EPS.has(PCTX.ep)&&!/家裡|餐桌|在家|回家/.test(t)&&(PCTX.kind==="court"||/法庭|偵查庭|調查庭|審判庭/.test(PCTX.place||"")||!PCTX.ep);
+  const t=PCTX.text||"",robe=!casual&&!LSC_CASUAL_EPS.has(PCTX.ep)&&!/家裡|餐桌|在家|回家|吃飯|晚餐|多吃/.test(t)&&(PCTX.kind==="court"||/法庭|偵查庭|調查庭|審判庭/.test(PCTX.place||"")||!PCTX.ep);
   let e=/笑|哈|呵/.test(t)?"laugh":/微笑|點頭|溫柔|謝謝|放心|乖/.test(t)?"smile":/^（[^）]*）$|^……$|沉默/.test(t)?"neutral":"talk";
   if(!robe)return `img/lsc_casual_red_${e==="neutral"?"talk":e}.png`;
   let h=0;for(const ch of PCTX.ep)h+=ch.charCodeAt(0);
   return `img/lsc_robe_${PCTX.ep?LSC_HAIR[h%10]:"red"}_${e}.png`;
 }
-function pSrc(w){if(w==="藍時懷"&&S.gender==="m"){const m=LOCAL.p["藍時懷（男）"]||blob(MEDIA.portraits["藍時懷（男）"]);return okSrc(m)?m:null}const u=LOCAL.p[w]||blob(MEDIA.portraits[w])||(w==="藍時澄"?lscSrc():w==="姊姊"?lscSrc(true):null)||DEF_P[w];return okSrc(u)?u:null}
+function zhouSrc(){
+  const t=PCTX.text||"",pl=PCTX.place||"";
+  const casual=LSC_CASUAL_EPS.has(PCTX.ep)||/家裡|餐桌|在家|回家|吃飯|晚餐|多吃|週末|假日/.test(t)||/房間|家|客廳|夜市|套房|停車場|宿舍|咖啡|餐/.test(pl);
+  return casual?"img/zhou_casual.png":"img/zhou_formal.png";
+}
+function huaiExpr(t){return /？|\?|！|!|怎麼|糟|完了|不會吧|對不起|抱歉|擔心|緊張|害怕|可是|難道|欸|咦|不行|該怎麼/.test(t)?"t":"n"}
+function huaiCtx(){
+  const t=PCTX.text||"",pl=PCTX.place||"";
+  const home=/家裡|餐桌|在家|回家|吃飯|晚餐|多吃|週末|假日/.test(t)||/房間|家|客廳|夜市|套房|宿舍|咖啡|餐|教室|課堂|停車場/.test(pl);
+  const work=PCTX.kind==="court"||/事務所|法庭|偵查庭|調查庭|審判庭|地檢署|法院|會議室|國稅局|地政|銀行/.test(pl);
+  const sick=/醫院|診所|病房|急診/.test(pl)||/口罩|感冒|咳嗽|發燒/.test(t);
+  let h=0;for(const ch of (PCTX.ep||"x"))h=(h*31+ch.charCodeAt(0))%9973;
+  return {t,home,work:work&&!home,sick,h};
+}
+const HM_SETS={work:[["white","g0"],["blue","g0"],["blue","g1"],["white","g1"]],casual:[["black","g0"],["black","g1"],["grey","g1"],["floral","g0"]]};
+const HM_HAS={white_g0:"n",white_g1:"n",blue_g0:"nt",blue_g1:"nt",black_g0:"nwt",black_g1:"nt",grey_g1:"nt",floral_g0:"nt",mask_g0:"nw"};
+function huaiMSrc(){
+  const c=huaiCtx();let e=huaiExpr(c.t),o,g;
+  if(c.sick){o="mask";g="g0"}else{const s=HM_SETS[c.work?"work":"casual"];[o,g]=s[c.h%s.length]}
+  const has=HM_HAS[o+"_"+g];
+  if(!has.includes(e))e=e==="t"&&has.includes("w")?"w":"n";
+  let f=`img/lsh_m_${o}_${g}_${e}.png`;
+  if(o==="blue"&&g==="g1"&&e==="t"&&(c.t.length%2))f="img/lsh_m_blue_g1_t2.png";
+  return f;
+}
+function huaiFSrc(){
+  const c=huaiCtx();
+  if(huaiExpr(c.t)!=="t")return "img/lan_shihuai.png";
+  return c.work?"img/lsh_f_blue_t.png":(c.t.length%2?"img/lsh_f_qipao_t2.png":"img/lsh_f_qipao_t.png");
+}
+function pSrc(w){if(w==="藍時懷"&&S.gender==="m"){const m=LOCAL.p["藍時懷（男）"]||blob(MEDIA.portraits["藍時懷（男）"])||huaiMSrc();return okSrc(m)?m:null}const u=LOCAL.p[w]||blob(MEDIA.portraits[w])||(w==="藍時懷"?huaiFSrc():w==="藍時澄"?lscSrc():w==="姊姊"?lscSrc(true):(w==="周律師"||w==="周景行")?zhouSrc():null)||DEF_P[w];return okSrc(u)?u:null}
 function sSrc(id,kind){const u=(id&&(LOCAL.s[id]||blob(MEDIA.scenes[id])))||(kind&&(LOCAL.s[kind]||blob(MEDIA.scenes[kind])));return okSrc(u)?u:null}
 function portrait(w){const u=pSrc(w);if(u)return `<img src="${esc(u)}" alt="">`;return portraitDraw(w)}
 function portraitDraw(w){return w==="旁白"?SCALE:w==="判判"?CAT:(w==="案件卷宗"||w==="家族會議")?DOC:actor(w)}
@@ -404,7 +447,7 @@ const fmt=d=>d?`${d.slice(0,4)}/${d.slice(4,6)}/${d.slice(6)}`:"";
 /* ---------- 故事地圖 ---------- */
 const STAGE=["高三","大一","大一","開學前","大一下","寒假","大二","大二","大三","大四實習","律師","法官"];
 function unlocked(i){return S.unlockAll||i===0||S.ch[D.chapters[i-1].id]!=null}
-function renderMap(){
+function renderMap(){MAPR=()=>renderMap();
   let h=`<div class="panel"><h2>你的法律人生</h2><p class="muted" style="margin:0">每章 12 題，完成一章就解鎖下一章。星星代表這章答對的比例。</p></div><div class="path">`;
   D.chapters.forEach((c,i)=>{
     if(i===0)h+=`<div class="part">民法篇・人與人之間</div>`;
@@ -504,7 +547,7 @@ function playEp(ei,si=curSeason){
       [nx?[`下一集：${nx.title}`,()=>playEp(ei+1,si)]:["回首頁",renderTitle],["重看本集",()=>playEp(ei,si)],["回小劇場列表",()=>renderEps(si)]]);
   });
 }
-function renderEps(si=curSeason){
+function renderEps(si=curSeason){MAPR=()=>renderEps(si);
   curSeason=si;S.ep=S.ep||{};const all=SEASONS(),S2=all[si];
   $("#vMap").innerHTML=`<div class="panel"><div class="seg" style="margin-bottom:12px">${all.map((x,i)=>`<button class="${i===si?"on":""}" data-s="${i}">${x.t.split("：")[0]}</button>`).join("")}</div><h2>${esc(S2.t.split("：")[1])}</h2><p class="muted" style="margin:0">${esc(S2.d)}每集一段短劇加題目，可以自由挑著看。</p></div>
   <div class="path">${S2.eps.map((e,i)=>{const sc=S.ep[e.id],n=e.qs.length;return `<button class="node" data-i="${i}"><span class="no" style="background:${S2.c}">${i+1}</span><span><h3>${esc(e.title)}</h3><small>${n} 題</small></span><span class="stars">${sc==null?"觀看":"★".repeat(Math.round(sc/n*3))+"☆".repeat(3-Math.round(sc/n*3))}</span></button>`}).join("")}</div>`;
@@ -538,7 +581,7 @@ function readSp(ai){
   $("#vMap").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>playSp(ai,+b.dataset.s,"story"));
   show("vMap");window.scrollTo(0,0);
 }
-function renderSp(ai){
+function renderSp(ai){MAPR=()=>renderSp(ai);
   S.sp=S.sp||{};const A=D.arcs[ai];
   $("#vMap").innerHTML=`<div class="panel"><h2>特別篇：${esc(A.title)}</h2><p class="muted" style="margin:0">${esc(A.desc)}</p>
   <div class="seg" id="spMode" style="margin-top:10px">${["先看劇情","直接答題"].map(v=>`<button class="${spMode()===v?"on":""}" data-v="${v}">${v}</button>`).join("")}</div>
@@ -711,7 +754,7 @@ async function initMedia(){
     MEDIA={portraits:Object.assign({},d.portraits||{}),scenes:Object.assign({},d.scenes||{})};
     if(!$("#vTitle").classList.contains("hide"))renderTitle()}catch(e){}
 }
-$("#goTitle").onclick=()=>D&&renderTitle();
+$("#goTitle").onclick=()=>D&&renderTitle();$("#goBack").onclick=()=>D&&goBack();
 
 /* ---------- 載入題庫 ---------- */
 async function fetchBank(){
@@ -813,7 +856,7 @@ main::before{left:22px;transform:scaleX(-1)}main::after{right:22px}
 .say{color:#fdf3e1;font-size:17px;line-height:1.8;text-shadow:0 1px 2px #000}
 .tap{color:var(--gold-l);right:16px}
 .tap::after{content:" ▼";color:var(--gold)}
-@media(max-width:520px){.dlg{margin:-96px 6px 0;padding:18px 16px 28px}.say{font-size:16px}}
+@media(max-width:520px){.stage{aspect-ratio:4/5;max-height:62vh}.actor{width:min(64%,260px);top:7%}.dlg{margin:-64px 6px 0;padding:18px 16px 28px;min-height:0}.say{font-size:16px;line-height:1.75}}
 /* 答題 */
 .qbox{margin-top:18px}
 .qtag span{background:var(--ivory);border:1px solid var(--line);border-radius:99px;color:var(--soft)}
